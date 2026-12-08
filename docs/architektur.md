@@ -34,6 +34,6 @@ Frontend und API laufen unter derselben Domain. Dadurch funktioniert Sanctum im 
 
 ## Tests
 
-- **PHPUnit** (MySQL): Buchungsregeln und parallele Buchung, Absage mit und ohne Gebühr, Prüfungsreife, Rechnung, Storno, Zahlungszuordnung, Mahnstufen, Mandanten- und Rollentrennung, Demo-Schreibschutz.
+- **PHPUnit** (MySQL): Buchungsregeln und Doppelbuchung, Absage mit und ohne Gebühr, Prüfungsreife, Rechnung, Storno, Zahlungszuordnung, Mahnstufen, Mandanten- und Rollentrennung, Demo-Schreibschutz.
 - **Larastan** Stufe 5, **Pint** für den Stil.
 - **Playwright:** Online-Anmeldung → Annahme im Büro → erster Login im Schülerportal; Buchung durch das Büro → Fahrstunde beim Fahrlehrer; Zugriffstests für alle Rollen und zwischen Fahrschulen; axe auf allen Hauptseiten, Desktop und Mobil.

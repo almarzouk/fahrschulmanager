@@ -44,7 +44,7 @@ Demo-Zugänge können alles ansehen, aber nichts ändern; das erzwingt die API. 
 | --- | --- |
 | API | Laravel 13 (PHP 8.4), MySQL 8.4, Sanctum (SPA-Session mit httpOnly-Cookie), Policies, Actions, Datenbank-Queue und Scheduler, dompdf, Fehler nach RFC 9457 |
 | Frontend | Next.js 16 (App Router), TypeScript, Tailwind CSS 4, shadcn/ui, TanStack Query, react-hook-form + zod, Deutsch und Englisch |
-| Tests | PHPUnit gegen MySQL (Buchungsregeln, parallele Buchung, Absage, Prüfungsreife, Finanzen, Mandanten- und Rollentrennung), Larastan, Playwright (Hauptablauf, Zugriffsschutz) mit axe (WCAG 2.1 AA) auf Desktop und Mobil |
+| Tests | PHPUnit gegen MySQL (Buchungsregeln, Doppelbuchung, Absage, Prüfungsreife, Finanzen, Mandanten- und Rollentrennung), Larastan, Playwright (Hauptablauf, Zugriffsschutz) mit axe (WCAG 2.1 AA) auf Desktop und Mobil |
 | Betrieb | Docker Compose (FrankenPHP, Node) hinter Caddy mit HTTPS, GitHub Actions |
 
 Mehr dazu: [Architektur](docs/architektur.md), [Betrieb](docs/betrieb.md).

@@ -13,3 +13,4 @@ CLAUDE.md
 **/.next/
 *.tsbuildinfo
 NEXT.local.md
+private-accounts.txt
