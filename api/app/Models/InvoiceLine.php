@@ -13,13 +13,14 @@ class InvoiceLine extends Model
 
     public $timestamps = false;
 
-    protected function casts(): array
-    {
-        return [
-            'service_date' => 'date:Y-m-d',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'service_date' => 'date:Y-m-d',
+    ];
 
+    /**
+     * @return BelongsTo<Invoice, $this>
+     */
     public function invoice(): BelongsTo
     {
         return $this->belongsTo(Invoice::class);

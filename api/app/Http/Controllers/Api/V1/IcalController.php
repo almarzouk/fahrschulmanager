@@ -24,9 +24,9 @@ class IcalController extends Controller
             $query = DrivingLesson::with('lessonType', 'student', 'instructor', 'branch')
                 ->where('status', 'booked')->where('starts_at', '>', now()->subDays(7))->where('starts_at', '<', now()->addDays(60));
             if ($user->role === Role::Instructor) {
-                $query->where('instructor_id', $user->instructor?->id ?? 0);
+                $query->where('instructor_id', $user->instructor->id ?? 0);
             } elseif ($user->role === Role::Student) {
-                $query->where('student_id', $user->student?->id ?? 0);
+                $query->where('student_id', $user->student->id ?? 0);
             } else {
                 abort(404);
             }

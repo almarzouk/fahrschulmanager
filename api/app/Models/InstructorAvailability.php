@@ -13,6 +13,9 @@ class InstructorAvailability extends Model
 
     public $timestamps = false;
 
+    /**
+     * @return BelongsTo<Instructor, $this>
+     */
     public function instructor(): BelongsTo
     {
         return $this->belongsTo(Instructor::class);

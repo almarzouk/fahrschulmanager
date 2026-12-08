@@ -13,6 +13,9 @@ class LicenseClass extends Model
 
     public $timestamps = false;
 
+    /**
+     * @return HasMany<ClassRequirement, $this>
+     */
     public function requirements(): HasMany
     {
         return $this->hasMany(ClassRequirement::class);

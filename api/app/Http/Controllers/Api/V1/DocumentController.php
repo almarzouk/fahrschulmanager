@@ -26,9 +26,9 @@ class DocumentController extends Controller
     {
         Gate::authorize('viewFinance', $student);
         $student->load('school', 'licenseClass', 'guardian', 'contract.priceList.items', 'branch');
-        $list = $student->contract?->priceList ?? $prices->currentList($student->license_class_id);
+        $list = $student->contract->priceList ?? $prices->currentList($student->license_class_id);
 
-        return $this->pdf('pdf.contract', ['student' => $student, 'contract' => $student->contract, 'prices' => $list?->items ?? collect()],
+        return $this->pdf('pdf.contract', ['student' => $student, 'contract' => $student->contract, 'prices' => $list->items ?? collect()],
             'Ausbildungsvertrag-'.$student->number.'.pdf');
     }
 

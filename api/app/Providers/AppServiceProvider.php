@@ -17,7 +17,7 @@ class AppServiceProvider extends ServiceProvider
         // Catch N+1 queries, silently discarded attributes and missing attributes early.
         Model::shouldBeStrict(! $this->app->isProduction());
 
-        $disabled = (bool) env('THROTTLE_DISABLED', false);
+        $disabled = (bool) config('fahrschule.throttle_disabled');
         $limit = fn (int $perMinute) => $disabled ? Limit::none() : Limit::perMinute($perMinute);
 
         RateLimiter::for('login', fn (Request $r) => [
@@ -26,6 +26,6 @@ class AppServiceProvider extends ServiceProvider
         ]);
         RateLimiter::for('enroll', fn (Request $r) => $limit(5)->by('enroll:'.$r->ip()));
         RateLimiter::for('public', fn (Request $r) => $limit(120)->by('public:'.$r->ip()));
-        RateLimiter::for('api', fn (Request $r) => $limit(300)->by('api:'.($r->user()?->id ?? $r->ip())));
+        RateLimiter::for('api', fn (Request $r) => $limit(300)->by('api:'.($r->user()->id ?? $r->ip())));
     }
 }

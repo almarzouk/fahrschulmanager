@@ -1,0 +1,28 @@
+# Site for the shared Caddy. Replace the host name with the real one on the server.
+fahrschulmanager.example.com {
+	encode zstd gzip
+	request_body {
+		max_size 8MB
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+		X-Frame-Options "DENY"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+
+	handle /api/* {
+		reverse_proxy fahrschulmanager-api:8850
+	}
+	handle /sanctum/* {
+		reverse_proxy fahrschulmanager-api:8850
+	}
+
+	handle {
+		reverse_proxy fahrschulmanager-web:3850
+	}
+}

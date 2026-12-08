@@ -13,6 +13,9 @@ class PriceItem extends Model
 
     public $timestamps = false;
 
+    /**
+     * @return BelongsTo<PriceList, $this>
+     */
     public function priceList(): BelongsTo
     {
         return $this->belongsTo(PriceList::class);

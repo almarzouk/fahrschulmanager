@@ -14,20 +14,24 @@ class Enrollment extends Model
 
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'birth_date' => 'date:Y-m-d',
-            'privacy_accepted_at' => 'datetime',
-            'decided_at' => 'datetime',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'birth_date' => 'date:Y-m-d',
+        'privacy_accepted_at' => 'datetime',
+        'decided_at' => 'datetime',
+    ];
 
+    /**
+     * @return BelongsTo<Branch, $this>
+     */
     public function branch(): BelongsTo
     {
         return $this->belongsTo(Branch::class);
     }
 
+    /**
+     * @return BelongsTo<LicenseClass, $this>
+     */
     public function licenseClass(): BelongsTo
     {
         return $this->belongsTo(LicenseClass::class);

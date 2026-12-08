@@ -14,18 +14,22 @@ class Payment extends Model
 
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'paid_on' => 'date:Y-m-d',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'paid_on' => 'date:Y-m-d',
+    ];
 
+    /**
+     * @return BelongsTo<Student, $this>
+     */
     public function student(): BelongsTo
     {
         return $this->belongsTo(Student::class);
     }
 
+    /**
+     * @return BelongsTo<Invoice, $this>
+     */
     public function invoice(): BelongsTo
     {
         return $this->belongsTo(Invoice::class);

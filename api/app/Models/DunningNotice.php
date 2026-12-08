@@ -13,13 +13,14 @@ class DunningNotice extends Model
 
     public $timestamps = false;
 
-    protected function casts(): array
-    {
-        return [
-            'sent_at' => 'datetime',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'sent_at' => 'datetime',
+    ];
 
+    /**
+     * @return BelongsTo<Invoice, $this>
+     */
     public function invoice(): BelongsTo
     {
         return $this->belongsTo(Invoice::class);

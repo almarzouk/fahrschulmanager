@@ -12,10 +12,8 @@ class IdempotencyKey extends Model
 
     public $timestamps = false;
 
-    protected function casts(): array
-    {
-        return [
-            'created_at' => 'datetime',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'created_at' => 'datetime',
+    ];
 }

@@ -16,19 +16,23 @@ class AccountEntry extends Model
 
     public $timestamps = false;
 
-    protected function casts(): array
-    {
-        return [
-            'booked_on' => 'date:Y-m-d',
-            'created_at' => 'datetime',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'booked_on' => 'date:Y-m-d',
+        'created_at' => 'datetime',
+    ];
 
+    /**
+     * @return BelongsTo<Student, $this>
+     */
     public function student(): BelongsTo
     {
         return $this->belongsTo(Student::class);
     }
 
+    /**
+     * @return BelongsTo<Invoice, $this>
+     */
     public function invoice(): BelongsTo
     {
         return $this->belongsTo(Invoice::class);

@@ -4,3 +4,12 @@
 !.env.example
 !**/.env.example
 node_modules/
+
+# Tool and build output
+AGENTS.md
+CLAUDE.md
+**/test-results/
+**/playwright-report/
+**/.next/
+*.tsbuildinfo
+NEXT.local.md

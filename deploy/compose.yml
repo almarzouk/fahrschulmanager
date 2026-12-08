@@ -1,0 +1,62 @@
+# Production stack. Runs next to a shared Caddy and a shared MySQL 8.4 on the external
+# docker network `edge`. Put a .env next to this file (see deploy/.env.example), then:
+#   docker compose -f deploy/compose.yml up -d --build
+name: fahrschulmanager
+
+x-api: &api
+  image: fahrschulmanager-api:latest
+  restart: unless-stopped
+  env_file: .env
+  volumes:
+    - storage:/app/storage/app
+  networks: [edge]
+
+services:
+  api:
+    <<: *api
+    build: ../api
+    container_name: fahrschulmanager-api
+    mem_limit: 384m
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8850/up"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  queue:
+    <<: *api
+    container_name: fahrschulmanager-queue
+    healthcheck:
+      disable: true
+    command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--max-time=3600"]
+    depends_on: [api]
+    mem_limit: 256m
+
+  scheduler:
+    <<: *api
+    container_name: fahrschulmanager-scheduler
+    healthcheck:
+      disable: true
+    command: ["php", "artisan", "schedule:work"]
+    depends_on: [api]
+    mem_limit: 256m
+
+  web:
+    build:
+      context: ../frontend
+      args:
+        NEXT_PUBLIC_DEMO_MODE: ${NEXT_PUBLIC_DEMO_MODE:-false}
+        API_ORIGIN: http://fahrschulmanager-api:8850
+    image: fahrschulmanager-web:latest
+    container_name: fahrschulmanager-web
+    restart: unless-stopped
+    depends_on: [api]
+    networks: [edge]
+    mem_limit: 256m
+
+volumes:
+  storage:
+
+networks:
+  edge:
+    external: true

@@ -1,0 +1,155 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DB_CONNECTION: mysql
+  DB_HOST: 127.0.0.1
+  DB_PORT: 3306
+  DB_USERNAME: root
+  DB_PASSWORD: ci-root
+
+jobs:
+  api:
+    name: API · Pint, Larastan, PHPUnit, audit
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci-root
+          MYSQL_DATABASE: fahrschulmanager_test
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -pci-root" --health-interval 5s --health-timeout 5s --health-retries 20
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: pdo_mysql, gd, intl, zip, bcmath
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: cp .env.example .env && php artisan key:generate
+      - run: vendor/bin/pint --test
+      - run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+      - run: php artisan test
+        env:
+          DB_DATABASE: fahrschulmanager_test
+      - run: composer audit --no-dev
+
+  web:
+    name: Frontend · lint, typecheck, build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npx eslint src e2e
+      - run: npm run typecheck
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_DEMO_MODE: "true"
+      - run: npm audit --omit=dev --audit-level=high
+
+  e2e:
+    name: Playwright · journey, access, accessibility
+    runs-on: ubuntu-latest
+    needs: [api, web]
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci-root
+          MYSQL_DATABASE: fahrschulmanager
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -pci-root" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      DB_DATABASE: fahrschulmanager
+      DEMO_MODE: "true"
+      NEXT_PUBLIC_DEMO_MODE: "true"
+      APP_URL: http://localhost:8850
+      SANCTUM_STATEFUL_DOMAINS: localhost:3850
+      THROTTLE_DISABLED: "true"
+      PHP_CLI_SERVER_WORKERS: "4"
+      BASE_URL: http://localhost:3850
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: pdo_mysql, gd, intl, zip, bcmath
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: One-off password for the private accounts
+        run: |
+          pw="Ci-$(openssl rand -hex 12)"; echo "::add-mask::$pw"
+          echo "SEED_PRIVATE_PASSWORD=$pw" >> "$GITHUB_ENV"
+          echo "E2E_PASSWORD=$pw" >> "$GITHUB_ENV"
+      - name: API · migrate, seed, start
+        working-directory: api
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          cp .env.example .env && php artisan key:generate
+          php artisan migrate:fresh --seed --force
+          nohup php artisan serve --host=127.0.0.1 --port=8850 > api.log 2>&1 &
+          npx --yes wait-on -t 60000 http://127.0.0.1:8850/up
+      - name: Frontend · build, start
+        working-directory: frontend
+        env:
+          API_ORIGIN: http://127.0.0.1:8850
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm run build
+          cp -r .next/static .next/standalone/.next/static && cp -r public .next/standalone/public
+          PORT=3850 HOSTNAME=0.0.0.0 nohup node .next/standalone/server.js > web.log 2>&1 &
+          npx --yes wait-on -t 60000 http://127.0.0.1:3850/login
+      - name: Playwright
+        working-directory: frontend
+        run: npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            frontend/playwright-report
+            api/api.log
+            frontend/web.log
+          retention-days: 7
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

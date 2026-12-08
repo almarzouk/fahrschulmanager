@@ -15,19 +15,23 @@ class Vehicle extends Model
 
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'hu_due_on' => 'date:Y-m-d',
-            'is_active' => 'boolean',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'hu_due_on' => 'date:Y-m-d',
+        'is_active' => 'boolean',
+    ];
 
+    /**
+     * @return BelongsTo<Branch, $this>
+     */
     public function branch(): BelongsTo
     {
         return $this->belongsTo(Branch::class);
     }
 
+    /**
+     * @return HasMany<VehicleBooking, $this>
+     */
     public function bookings(): HasMany
     {
         return $this->hasMany(VehicleBooking::class);

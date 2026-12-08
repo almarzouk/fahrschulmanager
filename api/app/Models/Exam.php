@@ -14,19 +14,23 @@ class Exam extends Model
 
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'scheduled_at' => 'datetime',
-            'result_recorded_at' => 'datetime',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'scheduled_at' => 'datetime',
+        'result_recorded_at' => 'datetime',
+    ];
 
+    /**
+     * @return BelongsTo<Student, $this>
+     */
     public function student(): BelongsTo
     {
         return $this->belongsTo(Student::class);
     }
 
+    /**
+     * @return BelongsTo<Instructor, $this>
+     */
     public function instructor(): BelongsTo
     {
         return $this->belongsTo(Instructor::class);

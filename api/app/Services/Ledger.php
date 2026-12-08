@@ -59,7 +59,7 @@ class Ledger
             ->selectRaw('COALESCE(SUM(CASE WHEN amount_cents > 0 THEN amount_cents ELSE 0 END),0) AS charged')
             ->selectRaw('COALESCE(SUM(CASE WHEN amount_cents < 0 THEN -amount_cents ELSE 0 END),0) AS credited')
             ->selectRaw("COALESCE(SUM(CASE WHEN type = 'charge' AND invoice_id IS NULL THEN amount_cents ELSE 0 END),0) AS unbilled")
-            ->first();
+            ->toBase()->first();
 
         return [
             'charged' => (int) $row->charged,

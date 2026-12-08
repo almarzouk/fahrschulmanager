@@ -11,14 +11,15 @@ class AuthorityApplication extends Model
 
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'submitted_on' => 'date:Y-m-d',
-            'approved_on' => 'date:Y-m-d',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'submitted_on' => 'date:Y-m-d',
+        'approved_on' => 'date:Y-m-d',
+    ];
 
+    /**
+     * @return BelongsTo<Student, $this>
+     */
     public function student(): BelongsTo
     {
         return $this->belongsTo(Student::class);

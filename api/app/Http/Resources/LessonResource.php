@@ -52,7 +52,7 @@ class LessonResource extends JsonResource
             ])),
             'corrections' => $this->whenLoaded('corrections', fn () => $this->corrections->map(fn ($c) => [
                 'field' => $c->field, 'old_value' => $c->old_value, 'new_value' => $c->new_value,
-                'reason' => $c->reason, 'created_at' => $c->created_at?->toIso8601String(),
+                'reason' => $c->reason, 'created_at' => $c->created_at->toIso8601String(),
             ])),
         ];
     }

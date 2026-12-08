@@ -13,14 +13,15 @@ class ClassRequirement extends Model
 
     public $timestamps = false;
 
-    protected function casts(): array
-    {
-        return [
-            'valid_from' => 'date:Y-m-d',
-            'valid_until' => 'date:Y-m-d',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'valid_from' => 'date:Y-m-d',
+        'valid_until' => 'date:Y-m-d',
+    ];
 
+    /**
+     * @return BelongsTo<LicenseClass, $this>
+     */
     public function licenseClass(): BelongsTo
     {
         return $this->belongsTo(LicenseClass::class);

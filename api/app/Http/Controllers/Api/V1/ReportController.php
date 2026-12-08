@@ -61,7 +61,7 @@ class ReportController extends Controller
         $year = (int) $request->query('year', now()->year);
 
         $passRates = Exam::whereYear('scheduled_at', $year)->whereIn('result', ['passed', 'failed'])
-            ->selectRaw("type, SUM(result = 'passed') AS passed, COUNT(*) AS total")->groupBy('type')->get()
+            ->selectRaw("type, SUM(result = 'passed') AS passed, COUNT(*) AS total")->groupBy('type')->toBase()->get()
             ->mapWithKeys(fn ($r) => [$r->type => ['passed' => (int) $r->passed, 'total' => (int) $r->total,
                 'rate' => $r->total ? round($r->passed / $r->total * 100, 1) : null]]);
 
@@ -103,7 +103,7 @@ class ReportController extends Controller
             ->join('students', 'students.id', '=', 'exams.student_id')
             ->join('license_classes', 'license_classes.id', '=', 'students.license_class_id')
             ->selectRaw("license_classes.code, exams.type, SUM(exams.result = 'passed') AS passed, COUNT(*) AS total")
-            ->groupBy('license_classes.code', 'exams.type')->get();
+            ->groupBy('license_classes.code', 'exams.type')->toBase()->get();
         $lists = PriceList::with('items', 'licenseClass')->where('is_published', true)->whereDate('valid_from', '<=', now())
             ->orderByDesc('valid_from')->get()->unique('license_class_id');
 

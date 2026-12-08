@@ -15,28 +15,38 @@ class TheorySession extends Model
 
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'starts_at' => 'datetime',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'starts_at' => 'datetime',
+    ];
 
+    /**
+     * @return BelongsTo<TheoryTopic, $this>
+     */
     public function topic(): BelongsTo
     {
         return $this->belongsTo(TheoryTopic::class, 'theory_topic_id');
     }
 
+    /**
+     * @return BelongsTo<Instructor, $this>
+     */
     public function instructor(): BelongsTo
     {
         return $this->belongsTo(Instructor::class);
     }
 
+    /**
+     * @return BelongsTo<Branch, $this>
+     */
     public function branch(): BelongsTo
     {
         return $this->belongsTo(Branch::class);
     }
 
+    /**
+     * @return HasMany<TheoryAttendance, $this>
+     */
     public function attendance(): HasMany
     {
         return $this->hasMany(TheoryAttendance::class);

@@ -13,7 +13,7 @@ class AuditLogger
      */
     public function log(string $action, ?Model $subject = null, array $meta = []): void
     {
-        $ip = request()?->ip();
+        $ip = request()->ip();
         AuditLog::create([
             'school_id' => Tenant::id(),
             'user_id' => auth()->id(),

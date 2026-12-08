@@ -27,7 +27,7 @@ class MessageController extends Controller
         return response()->json(['data' => $threads->map(fn (Message $m) => [
             'student' => ['id' => $m->student->id, 'name' => $m->student->first_name.' '.$m->student->last_name, 'number' => $m->student->number],
             'last_message' => mb_strimwidth($m->body, 0, 120, '…'),
-            'last_at' => $m->created_at?->toIso8601String(),
+            'last_at' => $m->created_at->toIso8601String(),
             'direction' => $m->direction,
             'unread' => (int) ($unread[$m->student_id] ?? 0),
         ])]);
@@ -42,7 +42,7 @@ class MessageController extends Controller
         return response()->json(['data' => Message::with('sender:id,name')->where('student_id', $student->id)
             ->orderBy('id')->limit(300)->get()->map(fn (Message $m) => [
                 'id' => $m->id, 'body' => $m->body, 'direction' => $m->direction,
-                'sender' => $m->sender?->name, 'created_at' => $m->created_at?->toIso8601String(), 'read_at' => $m->read_at?->toIso8601String(),
+                'sender' => $m->sender?->name, 'created_at' => $m->created_at->toIso8601String(), 'read_at' => $m->read_at?->toIso8601String(),
             ])]);
     }
 

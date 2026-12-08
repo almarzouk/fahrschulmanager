@@ -63,9 +63,9 @@ class StudentPrivacy
         DB::transaction(function () use ($student) {
             Message::where('student_id', $student->id)->delete();
             WaitlistEntry::where('student_id', $student->id)->delete();
-            $student->guardian()?->delete();
+            $student->guardian()->delete();
             $student->documents()->update(['received_on' => null, 'valid_until' => null]);
-            $student->authorityApplication()?->update(['reference' => null]);
+            $student->authorityApplication()->update(['reference' => null]);
             $user = $student->user;
             $student->update([
                 'first_name' => 'Gelöscht',

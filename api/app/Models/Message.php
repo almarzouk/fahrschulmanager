@@ -16,19 +16,23 @@ class Message extends Model
 
     public $timestamps = false;
 
-    protected function casts(): array
-    {
-        return [
-            'read_at' => 'datetime',
-            'created_at' => 'datetime',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'read_at' => 'datetime',
+        'created_at' => 'datetime',
+    ];
 
+    /**
+     * @return BelongsTo<Student, $this>
+     */
     public function student(): BelongsTo
     {
         return $this->belongsTo(Student::class);
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function sender(): BelongsTo
     {
         return $this->belongsTo(User::class, 'sender_id');

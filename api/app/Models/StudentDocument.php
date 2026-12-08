@@ -11,14 +11,15 @@ class StudentDocument extends Model
 
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'received_on' => 'date:Y-m-d',
-            'valid_until' => 'date:Y-m-d',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'received_on' => 'date:Y-m-d',
+        'valid_until' => 'date:Y-m-d',
+    ];
 
+    /**
+     * @return BelongsTo<Student, $this>
+     */
     public function student(): BelongsTo
     {
         return $this->belongsTo(Student::class);

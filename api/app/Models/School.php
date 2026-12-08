@@ -12,11 +12,17 @@ class School extends Model
 
     protected $guarded = ['id'];
 
+    /**
+     * @return HasMany<Branch, $this>
+     */
     public function branches(): HasMany
     {
         return $this->hasMany(Branch::class);
     }
 
+    /**
+     * @return HasOne<BookingRule, $this>
+     */
     public function bookingRule(): HasOne
     {
         return $this->hasOne(BookingRule::class);

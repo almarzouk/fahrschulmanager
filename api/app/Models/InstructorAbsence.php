@@ -11,14 +11,15 @@ class InstructorAbsence extends Model
 
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'starts_on' => 'date:Y-m-d',
-            'ends_on' => 'date:Y-m-d',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'starts_on' => 'date:Y-m-d',
+        'ends_on' => 'date:Y-m-d',
+    ];
 
+    /**
+     * @return BelongsTo<Instructor, $this>
+     */
     public function instructor(): BelongsTo
     {
         return $this->belongsTo(Instructor::class);

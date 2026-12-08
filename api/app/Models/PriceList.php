@@ -15,19 +15,23 @@ class PriceList extends Model
 
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'valid_from' => 'date:Y-m-d',
-            'is_published' => 'boolean',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'valid_from' => 'date:Y-m-d',
+        'is_published' => 'boolean',
+    ];
 
+    /**
+     * @return HasMany<PriceItem, $this>
+     */
     public function items(): HasMany
     {
         return $this->hasMany(PriceItem::class);
     }
 
+    /**
+     * @return BelongsTo<LicenseClass, $this>
+     */
     public function licenseClass(): BelongsTo
     {
         return $this->belongsTo(LicenseClass::class);

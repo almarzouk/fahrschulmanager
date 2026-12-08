@@ -13,13 +13,14 @@ class LessonSignature extends Model
 
     public $timestamps = false;
 
-    protected function casts(): array
-    {
-        return [
-            'signed_at' => 'datetime',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'signed_at' => 'datetime',
+    ];
 
+    /**
+     * @return BelongsTo<DrivingLesson, $this>
+     */
     public function lesson(): BelongsTo
     {
         return $this->belongsTo(DrivingLesson::class, 'driving_lesson_id');
