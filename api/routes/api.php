@@ -63,6 +63,7 @@ Route::prefix('v1')->group(function () {
         // Office: owner and office staff.
         Route::middleware('role:owner,office')->group(function () {
             Route::get('dashboard', [ReportController::class, 'dashboard']);
+            Route::get('dashboard/trends', [ReportController::class, 'trends']);
 
             Route::get('enrollments', [EnrollmentController::class, 'index']);
             Route::get('enrollments/{enrollment}', [EnrollmentController::class, 'show']);
@@ -145,6 +146,8 @@ Route::prefix('v1')->group(function () {
         // Instructor (mobile).
         Route::middleware('role:instructor')->prefix('instructor')->group(function () {
             Route::get('day', [InstructorPortalController::class, 'day']);
+            Route::get('week', [InstructorPortalController::class, 'week']);
+            Route::get('trends', [InstructorPortalController::class, 'trends']);
             Route::get('students', [InstructorPortalController::class, 'students']);
             Route::get('me', [InstructorPortalController::class, 'me']);
         });

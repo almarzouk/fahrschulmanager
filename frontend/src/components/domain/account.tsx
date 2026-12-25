@@ -22,20 +22,20 @@ interface Account {
 export function AccountSummaryCards({ summary }: { summary: AccountSummary }) {
   const { t, locale } = useI18n();
   return (
-    <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+    <div className="grid grid-cols-2 gap-5 max-sm:gap-3 md:grid-cols-4">
       <Card label={t("portal.balance")} value={euro(summary.balance, locale)} strong tone={summary.balance > 0 ? "text-destructive" : "text-success"} />
-      <Card label="Σ +" value={euro(summary.charged, locale)} />
-      <Card label="Σ −" value={euro(summary.credited, locale)} />
-      <Card label={locale === "de" ? "Noch nicht berechnet" : "Not yet invoiced"} value={euro(summary.unbilled, locale)} />
+      <Card label={t("account.charged")} value={euro(summary.charged, locale)} />
+      <Card label={t("account.credited")} value={euro(summary.credited, locale)} />
+      <Card label={t("account.unbilled")} value={euro(summary.unbilled, locale)} />
     </div>
   );
 }
 
 function Card({ label, value, strong, tone }: { label: string; value: string; strong?: boolean; tone?: string }) {
   return (
-    <div className="rounded-xl border bg-card p-4">
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className={`mt-1 tabular-nums ${strong ? "text-2xl font-semibold" : "text-lg font-medium"} ${tone ?? ""}`}>{value}</p>
+    <div className="panel flex flex-col justify-between p-5 max-sm:p-4">
+      <p className="font-semibold text-muted-foreground">{label}</p>
+      <p className={`mt-1 leading-none tracking-tight ${strong ? "text-[1.625rem] font-black sm:text-4xl" : "text-2xl font-extrabold"} ${tone ?? ""}`}>{value}</p>
     </div>
   );
 }
@@ -57,11 +57,11 @@ export function AccountPanel({ studentId, canPay = false, actions }: { studentId
   return (
     <QueryView query={q}>
       {(a) => (
-        <div className="grid gap-6">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
           <AccountSummaryCards summary={a.summary} />
           {actions}
-          <section className="rounded-xl border bg-card" aria-labelledby="inv-h">
-            <h3 id="inv-h" className="border-b px-4 py-3 font-semibold">
+          <section className="panel" aria-labelledby="inv-h">
+            <h3 id="inv-h" className="card-title border-b px-5 py-4">
               {t("invoices.title")}
             </h3>
             {a.invoices.length === 0 ? (
@@ -85,7 +85,7 @@ export function AccountPanel({ studentId, canPay = false, actions }: { studentId
                   <TableBody>
                     {a.invoices.map((inv) => (
                       <TableRow key={inv.id}>
-                        <TableCell className="font-medium">
+                        <TableCell className="font-bold">
                           {inv.number}
                           {inv.kind === "cancellation" ? <Pill className="ml-2">{t("invoices.kind.cancellation")}</Pill> : null}
                         </TableCell>
@@ -97,7 +97,7 @@ export function AccountPanel({ studentId, canPay = false, actions }: { studentId
                           <InvoiceStatus status={inv.status} overdue={inv.overdue_days} />
                         </TableCell>
                         <TableCell className="text-right whitespace-nowrap">
-                          <a href={`/api/v1/invoices/${inv.id}/pdf`} target="_blank" rel="noopener" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
+                          <a href={`/api/v1/invoices/${inv.id}/pdf`} target="_blank" rel="noopener" className="inline-flex items-center gap-1 text-sm text-link hover:underline">
                             <FileDown className="size-4" aria-hidden /> {t("invoices.pdf")}
                             <span className="sr-only"> {inv.number}</span>
                           </a>
@@ -114,9 +114,9 @@ export function AccountPanel({ studentId, canPay = false, actions }: { studentId
               </div>
             )}
           </section>
-          <section className="rounded-xl border bg-card" aria-labelledby="led-h">
-            <h3 id="led-h" className="border-b px-4 py-3 font-semibold">
-              {locale === "de" ? "Kontobewegungen" : "Account entries"}
+          <section className="panel" aria-labelledby="led-h">
+            <h3 id="led-h" className="card-title border-b px-5 py-4">
+              {t("account.entries")}
             </h3>
             <div className="max-h-[28rem] overflow-y-auto" tabIndex={0} role="region" aria-labelledby="led-h">
               <Table>

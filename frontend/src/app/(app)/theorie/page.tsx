@@ -10,6 +10,8 @@ import { Input } from "@/components/ui/input";
 import { Pill } from "@/components/app/bits";
 import { Field, NativeSelect } from "@/components/app/form";
 import { LoadingState, PageHeader, QueryView } from "@/components/app/states";
+import { Stepper } from "@/components/app/filters";
+import { Seats } from "@/components/road/details";
 import { api } from "@/lib/api";
 import { useMeta } from "@/lib/auth";
 import { addDays, dateTime, dayMonth, isoDay, startOfWeek, weekday } from "@/lib/format";
@@ -54,16 +56,8 @@ export default function TheoryPage() {
           </Button>
         }
       />
-      <div className="mb-4 flex flex-wrap gap-2">
-        <Button variant="outline" size="icon" aria-label={t("calendar.prev")} onClick={() => setMonday(addDays(monday, -14))}>
-          <ChevronLeft aria-hidden />
-        </Button>
-        <Button variant="outline" onClick={() => setMonday(startOfWeek(new Date()))}>
-          {t("common.today")}
-        </Button>
-        <Button variant="outline" size="icon" aria-label={t("calendar.next")} onClick={() => setMonday(addDays(monday, 14))}>
-          <ChevronRight aria-hidden />
-        </Button>
+      <div className="filters">
+        <Stepper prev={t("calendar.prev")} next={t("calendar.next")} now={t("common.today")} at={from === isoDay(startOfWeek(new Date()))} onPrev={() => setMonday(addDays(monday, -14))} onNow={() => setMonday(startOfWeek(new Date()))} onNext={() => setMonday(addDays(monday, 14))} />
         <NativeSelect aria-label={t("common.branch")} className="w-48" value={branch} onChange={(e) => setBranch(e.target.value)}>
           <option value="">{t("common.branch")}: {t("common.all")}</option>
           {meta.data?.branches.map((b) => (
@@ -75,23 +69,24 @@ export default function TheoryPage() {
       </div>
       <QueryView query={q} isEmpty={(d) => d.length === 0} emptyText={t("theory.empty")}>
         {(sessions) => (
-          <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             {sessions.map((s) => (
-              <li key={s.id} className="rounded-xl border bg-card p-4">
-                <div className="flex items-start justify-between gap-2">
-                  <p className="text-sm text-muted-foreground">
-                    {weekday(s.starts_at, locale)} {dateTime(s.starts_at, locale)} · {s.duration_minutes} min
-                  </p>
-                  <Pill tone={s.topic.kind === "basic" ? "blue" : "amber"}>
-                    {s.topic.kind === "basic" ? t("theory.basic") : `${t("theory.class")} ${s.topic.license_class}`} {s.topic.number}
-                  </Pill>
+              <li key={s.id} className="panel flex flex-col p-5">
+                <div className="flex flex-1 items-start gap-4">
+                  <span className="topic-plate" aria-hidden>{s.topic.number}</span>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold">
+                      {weekday(s.starts_at, locale)} {dateTime(s.starts_at, locale)}, {s.duration_minutes} min
+                    </p>
+                    <h2 className="mt-0.5 text-xl leading-tight font-extrabold">{locale === "de" ? s.topic.title_de : s.topic.title_en}</h2>
+                    <p className="mt-1 text-muted-foreground">
+                      {s.topic.kind === "basic" ? t("theory.basic") : `${t("theory.class")} ${s.topic.license_class}`} {s.topic.number}, {s.instructor.name}, {s.branch.name}
+                    </p>
+                  </div>
                 </div>
-                <p className="mt-1 font-semibold">{locale === "de" ? s.topic.title_de : s.topic.title_en}</p>
-                <p className="text-sm text-muted-foreground">
-                  {s.instructor.name} · {s.branch.name}
-                </p>
+                <Seats taken={s.attendees} seats={s.capacity} className="mt-5" />
                 <div className="mt-3 flex items-center justify-between">
-                  <span className="text-sm tabular-nums">{t("theory.seats", { n: s.attendees, cap: s.capacity })}</span>
+                  <span className="font-semibold tabular-nums">{t("theory.seats", { n: s.attendees, cap: s.capacity })}</span>
                   <Button size="sm" variant="outline" onClick={() => setOpen(s.id)}>
                     <Users aria-hidden /> {t("theory.attendance")}
                   </Button>

@@ -1,5 +1,5 @@
 import {
-  BarChart3, Bell, BookOpen, CalendarDays, Car, ClipboardCheck, Clock, CreditCard, FileText, GraduationCap,
+  BarChart3, BookOpen, CalendarDays, Car, ClipboardCheck, Clock, CreditCard, FileText, GraduationCap,
   Inbox, LayoutDashboard, MessageSquare, Receipt, ScrollText, Settings, ShieldAlert, Sun, UserCog, Users, Wallet,
 } from "lucide-react";
 import type { MessageKey } from "@/lib/messages/de";
@@ -8,6 +8,8 @@ import type { Role } from "@/lib/types";
 export interface NavItem {
   href: string;
   label: MessageKey;
+  /** For the tab bar on phones, where long labels do not fit. */
+  short?: MessageKey;
   icon: React.ComponentType<{ className?: string }>;
   roles: Role[];
   section?: MessageKey;
@@ -37,7 +39,7 @@ export const NAV: NavItem[] = [
   { href: "/fahrlehrer/arbeitszeiten", label: "nav.myhours", icon: Clock, roles: ["instructor"] },
 
   { href: "/portal", label: "nav.portal", icon: ClipboardCheck, roles: ["student"] },
-  { href: "/portal/buchen", label: "nav.book", icon: CalendarDays, roles: ["student"] },
+  { href: "/portal/buchen", label: "nav.book", short: "nav.book.short", icon: CalendarDays, roles: ["student"] },
   { href: "/portal/termine", label: "nav.lessons", icon: Clock, roles: ["student"] },
   { href: "/portal/theorie", label: "nav.theory", icon: BookOpen, roles: ["student"] },
   { href: "/portal/konto", label: "nav.account", icon: CreditCard, roles: ["student"] },
@@ -45,7 +47,13 @@ export const NAV: NavItem[] = [
   { href: "/portal/nachrichten", label: "nav.messages", icon: MessageSquare, roles: ["student"] },
 ];
 
-export { Bell };
+/** The four main places of each role, for the tab bar on phones. */
+export const TABS: Record<Role, string[]> = {
+  owner: ["/buero", "/kalender", "/schueler", "/kennzahlen"],
+  office: ["/buero", "/kalender", "/schueler", "/nachrichten"],
+  instructor: ["/fahrlehrer", "/fahrlehrer/schueler", "/fahrlehrer/arbeitszeiten"],
+  student: ["/portal", "/portal/buchen", "/portal/termine", "/portal/theorie"],
+};
 
 /** Which roles may open a path. The API enforces the same on every request. */
 export function rolesForPath(path: string): Role[] | null {

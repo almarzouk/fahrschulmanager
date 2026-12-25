@@ -10,6 +10,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Pagination, StudentStatus } from "@/components/app/bits";
 import { NativeSelect } from "@/components/app/form";
 import { PageHeader, QueryView } from "@/components/app/states";
+import { useUrlState } from "@/components/viz";
+import { ClassPlate } from "@/components/road/details";
 import { api, pageMeta, type Paginated } from "@/lib/api";
 import { useMeta } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
@@ -21,9 +23,9 @@ export default function StudentsPage() {
   const meta = useMeta();
   const [q, setQ] = useState("");
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("");
-  const [instructor, setInstructor] = useState("");
-  const [cls, setCls] = useState("");
+  const [status, setStatus] = useUrlState<string>("status", "", ["", "active", "exam_ready", "passed", "paused", "cancelled"]);
+  const [instructor, setInstructor] = useUrlState<string>("lehrer", "");
+  const [cls, setCls] = useUrlState<string>("klasse", "");
   const [page, setPage] = useState(1);
   useEffect(() => {
     const id = setTimeout(() => {
@@ -86,7 +88,7 @@ export default function StudentsPage() {
           const m = pageMeta(d);
           return (
             <>
-              <div className="overflow-x-auto rounded-xl border bg-card">
+              <div className="overflow-x-auto panel">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -101,14 +103,14 @@ export default function StudentsPage() {
                   <TableBody>
                     {d.data.map((s) => (
                       <TableRow key={s.id} className="cursor-pointer">
-                        <TableCell className="font-mono text-xs">{s.number}</TableCell>
+                        <TableCell className="text-muted-foreground tabular-nums">{s.number}</TableCell>
                         <TableCell>
-                          <Link href={`/schueler/${s.id}`} className="font-medium text-primary hover:underline">
+                          <Link href={`/schueler/${s.id}`} className="text-base font-bold hover:underline">
                             {s.last_name}, {s.first_name}
                           </Link>
                           {s.is_minor ? <span className="ml-2 text-xs text-muted-foreground">({t("student.minor")})</span> : null}
                         </TableCell>
-                        <TableCell>{s.license_class}</TableCell>
+                        <TableCell><ClassPlate code={s.license_class ?? "–"} className="text-sm" /></TableCell>
                         <TableCell className="hidden md:table-cell">{s.instructor?.name ?? "–"}</TableCell>
                         <TableCell className="hidden lg:table-cell">{s.branch?.name}</TableCell>
                         <TableCell>

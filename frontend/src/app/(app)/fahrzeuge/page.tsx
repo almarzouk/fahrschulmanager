@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Pill } from "@/components/app/bits";
 import { Field, NativeSelect } from "@/components/app/form";
 import { PageHeader, QueryView } from "@/components/app/states";
+import { CarLane, ClassPlate, InspectionSticker, NumberPlate } from "@/components/road/details";
 import { api } from "@/lib/api";
 import { addDays, date, euro, isoDay } from "@/lib/format";
 import { toastError } from "@/lib/form-errors";
@@ -41,25 +42,25 @@ export default function VehiclesPage() {
       <PageHeader title={t("vehicles.title")} />
       <QueryView query={q} isEmpty={(d) => d.length === 0}>
         {(list) => (
-          <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             {list.map((v) => {
               const hu = v.hu_due_in_days;
               return (
-                <li key={v.id} className="rounded-xl border bg-card p-4">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <p className="font-mono text-lg font-semibold">{v.plate}</p>
-                      <p className="text-sm text-muted-foreground">
-                        {v.make} {v.model} · {t(`vehicles.transmission.${v.transmission}` as MessageKey)} · {t("common.class")} {v.license_class}
-                      </p>
-                      <p className="text-sm text-muted-foreground">{v.branch.name}</p>
+                <li key={v.id} className="drives panel flex flex-col overflow-hidden">
+                  <div className="flex-1 p-5 pb-2">
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="min-w-0">
+                        <h2><NumberPlate plate={v.plate} className="text-[1.625rem] font-extrabold" /></h2>
+                        <p className="mt-2.5 text-lg leading-tight font-bold">{v.make} {v.model}</p>
+                        <p className="mt-1 flex flex-wrap items-center gap-2 text-muted-foreground">
+                          <ClassPlate code={v.license_class} className="text-sm" /> {t(`vehicles.transmission.${v.transmission}` as MessageKey)}, {v.branch.name}
+                        </p>
+                      </div>
+                      {v.hu_due_on ? <InspectionSticker due={v.hu_due_on} className="size-[84px] shrink-0" /> : null}
                     </div>
-                    {!v.is_active ? <Pill tone="red">inaktiv</Pill> : null}
-                  </div>
-                  <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
-                    <div>
-                      <dt className="text-xs text-muted-foreground">{t("vehicles.hu")}</dt>
-                      <dd className="flex flex-wrap items-center gap-1">
+                    <dl className="facts mt-4">
+                      <dt>{t("vehicles.hu")}</dt>
+                      <dd className="flex flex-wrap items-center gap-2">
                         {date(v.hu_due_on, locale)}
                         {hu !== null ? (
                           <Pill tone={hu < 0 ? "red" : hu <= 30 ? "amber" : "green"}>
@@ -67,23 +68,21 @@ export default function VehiclesPage() {
                           </Pill>
                         ) : null}
                       </dd>
-                    </div>
-                    <div>
-                      <dt className="text-xs text-muted-foreground">{t("vehicles.mileage")}</dt>
+                      <dt>{t("vehicles.mileage")}</dt>
                       <dd className="tabular-nums">{new Intl.NumberFormat(locale === "de" ? "de-DE" : "en-GB").format(v.mileage_km)} km</dd>
-                    </div>
-                    <div>
-                      <dt className="text-xs text-muted-foreground">{t("vehicles.lessons_month")}</dt>
+                      <dt>{t("vehicles.lessons_month")}</dt>
                       <dd className="tabular-nums">{v.lessons_this_month}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-xs text-muted-foreground">{t("vehicles.cost_year")}</dt>
+                      <dt>{t("vehicles.cost_year")}</dt>
                       <dd className="tabular-nums">{euro(v.cost_this_year_cents, locale)}</dd>
+                    </dl>
+                    <div className="mt-4 flex flex-wrap items-center gap-2">
+                      <Button size="sm" variant="outline" onClick={() => setBlock(v)}>
+                        <Wrench aria-hidden /> {t("vehicles.block")}
+                      </Button>
+                      {!v.is_active ? <Pill tone="red">{t("instructors.inactive")}</Pill> : null}
                     </div>
-                  </dl>
-                  <Button size="sm" variant="outline" className="mt-3" onClick={() => setBlock(v)}>
-                    <Wrench aria-hidden /> {t("vehicles.block")}
-                  </Button>
+                  </div>
+                  <CarLane color={v.is_active ? "#46535f" : "#aab4bd"} bike={v.license_class.startsWith("A")} />
                 </li>
               );
             })}

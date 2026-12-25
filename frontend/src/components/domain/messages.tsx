@@ -45,16 +45,16 @@ export function MessageThread({ studentId, asStudent = false }: { studentId: num
 
   const mine = asStudent ? "to_office" : "to_student";
   return (
-    <div className="flex h-full min-h-[24rem] flex-col rounded-xl border bg-card">
+    <div className="flex h-full min-h-[24rem] flex-col panel">
       <div className="flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite">
         <QueryView query={q} isEmpty={(d) => d.length === 0} emptyText={t("messages.empty")} rows={3}>
           {(msgs) => (
             <>
               {msgs.map((m) => (
                 <div key={m.id} className={cn("flex", m.direction === mine ? "justify-end" : "justify-start")}>
-                  <div className={cn("max-w-[80%] rounded-2xl px-3 py-2 text-sm", m.direction === mine ? "bg-primary text-primary-foreground" : "bg-muted")}>
+                  <div className={cn("max-w-[80%] rounded-lg px-4 py-2.5", m.direction === mine ? "bg-primary text-primary-foreground" : "bg-muted")}>
                     <p className="whitespace-pre-wrap">{m.body}</p>
-                    <p className={cn("mt-1 text-[11px]", m.direction === mine ? "text-primary-foreground/80" : "text-muted-foreground")}>
+                    <p className={cn("mt-1 text-xs", m.direction === mine ? "text-foreground" : "text-muted-foreground")}>
                       {m.direction === "to_student" && asStudent ? t("messages.office") : m.sender} · {dateTime(m.created_at, locale)}
                     </p>
                   </div>

@@ -9,6 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { LessonStatus } from "@/components/app/bits";
 import { Field } from "@/components/app/form";
+import { NumberPlate } from "@/components/road/details";
+import { TypeSign } from "@/components/road/signs";
 import { api } from "@/lib/api";
 import { date, dateTime, time, weekday } from "@/lib/format";
 import { toastError } from "@/lib/form-errors";
@@ -49,7 +51,7 @@ export function LessonTable({
   const now = useNow();
   return (
     <>
-      <div className="overflow-x-auto rounded-xl border bg-card">
+      <div className="overflow-x-auto panel">
         <Table>
           <TableHeader>
             <TableRow>
@@ -68,13 +70,15 @@ export function LessonTable({
               <TableRow key={l.id}>
                 <TableCell className="whitespace-nowrap">
                   <span className="text-muted-foreground">{weekday(l.starts_at, locale)}</span> {date(l.starts_at, locale)}{" "}
-                  <span className="tabular-nums">
+                  <span className="font-bold tabular-nums">
                     {time(l.starts_at, locale)}–{time(l.ends_at, locale)}
                   </span>
                 </TableCell>
-                <TableCell>{typeName(l, locale)}</TableCell>
+                <TableCell>
+                  <span className="flex items-center gap-2.5 font-semibold"><TypeSign code={l.type?.code ?? "practice"} className="size-6 shrink-0" /> {typeName(l, locale)}</span>
+                </TableCell>
                 <TableCell>{show === "instructor" ? l.instructor?.name : l.student?.name}</TableCell>
-                <TableCell className="hidden md:table-cell">{l.vehicle?.plate ?? "–"}</TableCell>
+                <TableCell className="hidden md:table-cell">{l.vehicle ? <NumberPlate plate={l.vehicle.plate} className="text-sm" /> : "–"}</TableCell>
                 <TableCell>
                   <LessonStatus status={l.status} />
                   {l.fee_waived ? <span className="ml-1 text-xs text-muted-foreground">({t("lesson.waived")})</span> : null}
@@ -232,7 +236,7 @@ export function LessonDetailDialog({ lesson, onClose, actions }: { lesson: Lesso
               ) : null}
               {lesson.start_km != null && lesson.end_km != null ? (
                 <p>
-                  <span className="text-muted-foreground">{t("lesson.km")}:</span> {lesson.start_km} → {lesson.end_km} ({lesson.end_km - lesson.start_km} km)
+                  <span className="text-muted-foreground">{t("lesson.km")}:</span> {t("lesson.km.range", { a: lesson.start_km, b: lesson.end_km })} ({lesson.end_km - lesson.start_km} km)
                 </p>
               ) : null}
               {lesson.ratings && lesson.ratings.length ? (
@@ -248,7 +252,7 @@ export function LessonDetailDialog({ lesson, onClose, actions }: { lesson: Lesso
                   <p className="mt-1 text-xs text-muted-foreground">
                     {t("lesson.signed", { name: lesson.signature.signer_name })} · {dateTime(lesson.signature.signed_at, locale)}
                   </p>
-                  <p className="font-mono text-[10px] break-all text-muted-foreground">SHA-256 {lesson.signature.hash}</p>
+                  <p className="font-mono text-xs break-all text-muted-foreground">SHA-256 {lesson.signature.hash}</p>
                 </div>
               ) : null}
             </div>

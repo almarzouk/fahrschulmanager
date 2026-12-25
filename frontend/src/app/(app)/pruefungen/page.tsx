@@ -3,20 +3,22 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Pagination, Pill } from "@/components/app/bits";
 import { Field, NativeSelect } from "@/components/app/form";
 import { PageHeader, QueryView } from "@/components/app/states";
 import { StudentPicker } from "@/components/domain/book-dialog";
+import { Choice, useUrlState } from "@/components/viz";
+import { ClassPlate } from "@/components/road/details";
+import { StationSign } from "@/components/road/route";
 import { api, pageMeta, type Paginated } from "@/lib/api";
 import { useMeta } from "@/lib/auth";
-import { addDays, dateTime, isoDay } from "@/lib/format";
+import { addDays, dateTime, isoDay, monthName, weekday } from "@/lib/format";
 import { toastError } from "@/lib/form-errors";
 import { useI18n } from "@/lib/i18n";
 import type { MessageKey } from "@/lib/messages/de";
@@ -36,11 +38,14 @@ interface Exam {
 
 export default function ExamsPage() {
   const { t, locale } = useI18n();
-  const [scope, setScope] = useState("upcoming");
+  const [scope, setScope] = useUrlState<"upcoming" | "recent">("ansicht", "upcoming", ["upcoming", "recent"]);
+  const [type, setType] = useUrlState<"" | "theory" | "practical">("art", "", ["", "theory", "practical"]);
+  const [monthParam, setMonth] = useUrlState<string>("monat", "");
+  const month = /^\d{4}-(0[1-9]|1[0-2])$/.test(monthParam) ? monthParam : "";
   const [page, setPage] = useState(1);
   const [creating, setCreating] = useState(false);
   const [resulting, setResulting] = useState<Exam | null>(null);
-  const q = useQuery({ queryKey: ["exams", scope, page], queryFn: () => api<Paginated<Exam>>(`/exams?scope=${scope}&page=${page}`) });
+  const q = useQuery({ queryKey: ["exams", scope, type, month, page], queryFn: () => api<Paginated<Exam>>(`/exams?scope=${scope}&page=${page}${type && `&type=${type}`}${month && `&month=${month}`}`) });
 
   return (
     <>
@@ -52,18 +57,21 @@ export default function ExamsPage() {
           </Button>
         }
       />
-      <Tabs value={scope} onValueChange={(v) => { setScope(String(v)); setPage(1); }} className="mb-4">
-        <TabsList>
-          <TabsTrigger value="upcoming">{t("exams.upcoming")}</TabsTrigger>
-          <TabsTrigger value="recent">{t("exams.recent")}</TabsTrigger>
-        </TabsList>
-      </Tabs>
+      <div className="filters">
+        <Choice label={t("exams.title")} value={scope} onChange={(v) => { setScope(v); setPage(1); }} options={[{ value: "upcoming", label: t("exams.upcoming") }, { value: "recent", label: t("exams.recent") }]} />
+        <Choice label={t("lesson.type")} value={type} onChange={(v) => { setType(v); setPage(1); }} options={[{ value: "", label: t("common.all") }, { value: "practical", label: t("exams.type.practical") }, { value: "theory", label: t("exams.type.theory") }]} />
+        {month && (
+          <Button variant="ghost" className="max-sm:order-first" onClick={() => { setMonth(""); setPage(1); }}>
+            <X aria-hidden /> {t("exams.month.clear", { month: monthName(month, locale, "long") })}
+          </Button>
+        )}
+      </div>
       <QueryView query={q} isEmpty={(d) => d.data.length === 0} emptyText={t("exams.empty")}>
         {(d) => {
           const m = pageMeta(d);
           return (
             <>
-              <div className="overflow-x-auto rounded-xl border bg-card">
+              <div className="overflow-x-auto panel">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -78,13 +86,16 @@ export default function ExamsPage() {
                   <TableBody>
                     {d.data.map((e) => (
                       <TableRow key={e.id}>
-                        <TableCell className="whitespace-nowrap">{dateTime(e.scheduled_at, locale)}</TableCell>
+                        <TableCell className="font-semibold whitespace-nowrap tabular-nums">{weekday(e.scheduled_at, locale)} {dateTime(e.scheduled_at, locale)}</TableCell>
                         <TableCell>
-                          <Link href={`/schueler/${e.student.id}`} className="font-medium text-primary hover:underline">{e.student.name}</Link>
-                          <span className="ml-1 text-xs text-muted-foreground">{e.student.license_class}</span>
+                          <Link href={`/schueler/${e.student.id}`} className="mr-3 text-base font-bold hover:underline">{e.student.name}</Link>
+                          <ClassPlate code={e.student.license_class} className="text-xs" />
                         </TableCell>
                         <TableCell>
-                          {t(`exams.type.${e.type}` as MessageKey)} · {t("exams.attempt", { n: e.attempt })}
+                          <span className="flex items-center gap-3">
+                            <StationSign station={e.type === "theory" ? "theory_exam" : "practical_exam"} ok className="exam-sign" />
+                            <span><b className="font-bold">{t(`exams.type.${e.type}` as MessageKey)}</b>, {t("exams.attempt", { n: e.attempt })}</span>
+                          </span>
                         </TableCell>
                         <TableCell className="hidden md:table-cell">{e.organization}{e.location ? `, ${e.location}` : ""}</TableCell>
                         <TableCell>

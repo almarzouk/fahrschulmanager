@@ -63,7 +63,7 @@ export default function NewStudentPage() {
 
   if (password) {
     return (
-      <div className="mx-auto max-w-lg rounded-xl border bg-card p-6" role="status">
+      <div className="mx-auto max-w-lg panel p-6" role="status">
         <h1 className="text-xl font-semibold">{t("students.created")}</h1>
         <p className="mt-3 text-sm">{t("students.initial_password", { pw: "" })}</p>
         <p className="mt-2 rounded-lg bg-muted px-3 py-2 font-mono text-lg select-all">{password.pw}</p>
@@ -76,8 +76,8 @@ export default function NewStudentPage() {
 
   return (
     <>
-      <PageHeader title={t("students.new")} actions={<Link href="/schueler" className="text-sm text-primary hover:underline">{t("common.back")}</Link>} />
-      <form className="grid max-w-3xl gap-4 rounded-xl border bg-card p-6 sm:grid-cols-2" noValidate onSubmit={form.handleSubmit(submit)}>
+      <PageHeader title={t("students.new")} actions={<Link href="/schueler" className="text-sm text-link hover:underline">{t("common.back")}</Link>} />
+      <form className="grid max-w-3xl gap-4 panel p-6 sm:grid-cols-2" noValidate onSubmit={form.handleSubmit(submit)}>
         <Field label={t("common.class")} error={err("license_class_id")}>
           {(p) => (
             <NativeSelect {...p} {...form.register("license_class_id")}>

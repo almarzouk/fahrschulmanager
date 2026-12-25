@@ -18,11 +18,14 @@ class ExamController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
+        $data = $request->validate(['month' => ['nullable', 'date_format:Y-m']]);
+        $month = isset($data['month']) ? CarbonImmutable::createFromFormat('!Y-m', $data['month']) : null;
         $scope = $request->query('scope', 'upcoming');
         $exams = Exam::with('student:id,first_name,last_name,number,license_class_id', 'student.licenseClass:id,code', 'instructor:id,first_name,last_name')
             ->when($scope === 'upcoming', fn ($q) => $q->whereNull('result')->orderBy('scheduled_at'))
             ->when($scope === 'recent', fn ($q) => $q->whereNotNull('result')->orderByDesc('scheduled_at'))
             ->when($request->query('type'), fn ($q, $t) => $q->where('type', $t))
+            ->when($month, fn ($q, $m) => $q->whereBetween('scheduled_at', [$m, $m->endOfMonth()]))
             ->paginate(min((int) $request->query('per_page', 25), 100));
 
         return response()->json($exams->through(fn (Exam $e) => $this->present($e)));

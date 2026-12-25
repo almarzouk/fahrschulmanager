@@ -9,6 +9,7 @@ use App\Models\LessonType;
 use App\Models\Payment;
 use App\Models\Student;
 use App\Services\Ledger;
+use App\Services\Settlement;
 use Tests\TestCase;
 
 class FinanceTest extends TestCase
@@ -24,6 +25,12 @@ class FinanceTest extends TestCase
         $open = (int) Invoice::where('student_id', $s->id)->where('status', 'open')->sum(\DB::raw('gross_cents - paid_cents'));
         if ($open > 0) {
             $this->postJson('/api/v1/payments', ['student_id' => $s->id, 'amount_cents' => $open, 'method' => 'cash', 'paid_on' => now()->toDateString()])->assertCreated();
+        }
+        // Some seeded students have a prepaid deposit (who does depends on the day of the seed). Use it up, or it would pay the next invoice by itself.
+        $credit = app(Settlement::class)->availableCredit($s);
+        if ($credit > 0) {
+            app(Ledger::class)->charge($s, $credit, 'Guthaben verrechnet', ['vat_rate_bp' => 1900, 'price_key' => 'practice']);
+            $this->postJson("/api/v1/students/{$s->id}/invoices")->assertCreated();
         }
 
         return $s;

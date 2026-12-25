@@ -1,7 +1,10 @@
+import { roadDe } from "./road.de";
+
 export const de = {
   "app.name": "FahrschulManager",
   "app.tagline": "Verwaltung für Fahrschulen: Schüler, Fahrstunden, Fahrlehrer und Rechnungen.",
-  "demo.banner": "Demo-Umgebung, keine echten Daten. Demo-Zugänge können nur lesen; die Daten werden jede Nacht zurückgesetzt.",
+  "demo.banner": "Demo-Umgebung, keine echten Daten.",
+  "demo.banner.more": "Demo-Zugänge können nur lesen; die Daten werden jede Nacht zurückgesetzt.",
   "demo.readonly": "Demo-Zugang: nur Lesen",
   "skip": "Zum Inhalt springen",
 
@@ -77,6 +80,7 @@ export const de = {
   "nav.myhours": "Arbeitszeiten",
   "nav.portal": "Mein Stand",
   "nav.book": "Fahrstunde buchen",
+  "nav.book.short": "Buchen",
   "nav.lessons": "Meine Termine",
   "nav.account": "Kontostand",
   "nav.documents": "Unterlagen",
@@ -95,30 +99,24 @@ export const de = {
   "role.instructor": "Fahrlehrer",
   "role.student": "Fahrschüler",
 
-  "public.hero.title": "Führerschein in Leipzig, gut organisiert.",
-  "public.hero.text": "Klasse B, BE, A und mehr. Online anmelden, Fahrstunden selbst buchen und den Ausbildungsstand jederzeit sehen.",
   "public.cta.enroll": "Jetzt online anmelden",
   "public.cta.login": "Anmelden",
-  "public.prices": "Preise",
   "public.prices.note": "Alle Preise sind Endpreise in Euro inklusive 19 % Umsatzsteuer.",
   "public.branches": "Unsere Filialen",
-  "public.features.title": "Was die Software kann",
-  "public.feature.booking": "Online-Buchung mit festen Regeln: Arbeitszeiten, Höchstdauer pro Tag, Absagefristen.",
   "public.feature.progress": "Ausbildungsstand mit Sonderfahrten nach Fahrschüler-Ausbildungsordnung und digitaler Unterschrift.",
   "public.feature.finance": "GoBD-konforme Rechnungen, Storno nur per Gegenrechnung, gestuftes Mahnwesen.",
   "public.feature.privacy": "DSGVO: Datenauskunft, Löschung nach Ausgleich, Protokoll aller Änderungen.",
   "public.valid_from": "gültig ab {date}",
   "public.footer.imprint": "Impressum",
   "public.footer.privacy": "Datenschutz",
-  "public.school_switch": "Fahrschule",
 
   "login.title": "Anmelden",
   "login.subtitle": "Mit deiner E-Mail-Adresse und deinem Passwort.",
   "login.email": "E-Mail",
   "login.password": "Passwort",
   "login.submit": "Anmelden",
-  "login.demo.title": "Demo ausprobieren",
-  "login.demo.text": "Ein Klick meldet dich mit einem Demo-Zugang an. Demo-Zugänge können alles ansehen, aber nichts ändern.",
+  "login.demo.title": "Demo mit einem Klick",
+  "login.demo.text": "Alles ansehen, nichts verändern.",
   "login.demo.owner": "Inhaber",
   "login.demo.office": "Büro",
   "login.demo.instructor": "Fahrlehrer",
@@ -138,20 +136,13 @@ export const de = {
   "enroll.done.text": "Die Fahrschule prüft deine Angaben und meldet sich per E-Mail.",
   "enroll.minor_hint": "Du bist unter 18. Bitte gib eine erziehungsberechtigte Person an.",
 
-  "dashboard.title": "Übersicht",
-  "dashboard.today": "Fahrstunden heute",
-  "dashboard.completed": "{done} von {all} erledigt",
   "dashboard.active_students": "Aktive Fahrschüler",
   "dashboard.pending_enrollments": "Offene Anmeldungen",
   "dashboard.exams_14": "Prüfungen in 14 Tagen",
   "dashboard.overdue": "Überfällige Rechnungen",
   "dashboard.open_amount": "Offene Forderungen",
   "dashboard.unread": "Ungelesene Nachrichten",
-  "dashboard.warnings": "Hinweise",
   "dashboard.hu_due": "HU fällig: {plate} bis {date}",
-  "dashboard.absent": "Heute abwesend: {name}",
-  "dashboard.no_warnings": "Keine Hinweise.",
-  "dashboard.no_lessons": "Heute sind keine Fahrstunden geplant.",
 
   "students.title": "Fahrschüler",
   "students.new": "Fahrschüler anlegen",
@@ -444,7 +435,6 @@ export const de = {
   "audit.subject": "Objekt",
   "audit.empty": "Keine Einträge.",
 
-  "day.title": "Mein Tag",
   "day.planned": "{h} von {max} Std. verplant",
   "day.document": "Dokumentieren",
   "day.view": "Ansehen",
@@ -509,6 +499,8 @@ export const de = {
 
   "legal.imprint": "Impressum",
   "legal.privacy": "Datenschutzerklärung",
+
+  ...roadDe,
 } as const;
 
 export type MessageKey = keyof typeof de;

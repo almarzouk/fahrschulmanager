@@ -38,7 +38,7 @@ export default function AuditPage() {
           const m = pageMeta(d);
           return (
             <>
-              <div className="overflow-x-auto rounded-xl border bg-card">
+              <div className="overflow-x-auto panel">
                 <Table>
                   <TableHeader>
                     <TableRow>

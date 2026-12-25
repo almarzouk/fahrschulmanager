@@ -1,9 +1,11 @@
+import { roadEn } from "./road.en";
 import type { MessageKey } from "./de";
 
 export const en: Record<MessageKey, string> = {
   "app.name": "FahrschulManager",
   "app.tagline": "Management for driving schools: students, lessons, instructors and invoices.",
-  "demo.banner": "Demo environment, no real data. Demo accounts are read-only; data is reset every night.",
+  "demo.banner": "Demo environment, no real data.",
+  "demo.banner.more": "Demo accounts are read-only; data is reset every night.",
   "demo.readonly": "Demo account: read-only",
   "skip": "Skip to content",
 
@@ -79,6 +81,7 @@ export const en: Record<MessageKey, string> = {
   "nav.myhours": "Working hours",
   "nav.portal": "My progress",
   "nav.book": "Book a lesson",
+  "nav.book.short": "Book",
   "nav.lessons": "My lessons",
   "nav.account": "Balance",
   "nav.documents": "Documents",
@@ -97,30 +100,24 @@ export const en: Record<MessageKey, string> = {
   "role.instructor": "Instructor",
   "role.student": "Student",
 
-  "public.hero.title": "Your driving licence in Leipzig, well organised.",
-  "public.hero.text": "Class B, BE, A and more. Apply online, book lessons yourself and see your training progress at any time.",
   "public.cta.enroll": "Apply online now",
   "public.cta.login": "Sign in",
-  "public.prices": "Prices",
   "public.prices.note": "All prices are final prices in euros including 19% VAT.",
   "public.branches": "Our branches",
-  "public.features.title": "What the software does",
-  "public.feature.booking": "Online booking with firm rules: working hours, daily maximum, cancellation deadlines.",
   "public.feature.progress": "Training progress with the special drives required by German law and a digital signature.",
   "public.feature.finance": "GoBD-compliant invoices, cancellation only by credit note, staged dunning.",
   "public.feature.privacy": "GDPR: data export, deletion after settlement, log of all changes.",
   "public.valid_from": "valid from {date}",
   "public.footer.imprint": "Legal notice",
   "public.footer.privacy": "Privacy",
-  "public.school_switch": "Driving school",
 
   "login.title": "Sign in",
   "login.subtitle": "With your email address and password.",
   "login.email": "Email",
   "login.password": "Password",
   "login.submit": "Sign in",
-  "login.demo.title": "Try the demo",
-  "login.demo.text": "One click signs you in with a demo account. Demo accounts can see everything but change nothing.",
+  "login.demo.title": "Demo in one click",
+  "login.demo.text": "See everything, change nothing.",
   "login.demo.owner": "Owner",
   "login.demo.office": "Office",
   "login.demo.instructor": "Instructor",
@@ -140,20 +137,13 @@ export const en: Record<MessageKey, string> = {
   "enroll.done.text": "The school will check your details and contact you by email.",
   "enroll.minor_hint": "You are under 18. Please name a parent or guardian.",
 
-  "dashboard.title": "Overview",
-  "dashboard.today": "Lessons today",
-  "dashboard.completed": "{done} of {all} done",
   "dashboard.active_students": "Active students",
   "dashboard.pending_enrollments": "Open applications",
   "dashboard.exams_14": "Exams in 14 days",
   "dashboard.overdue": "Overdue invoices",
   "dashboard.open_amount": "Outstanding",
   "dashboard.unread": "Unread messages",
-  "dashboard.warnings": "Notes",
   "dashboard.hu_due": "Inspection due: {plate} by {date}",
-  "dashboard.absent": "Absent today: {name}",
-  "dashboard.no_warnings": "Nothing to note.",
-  "dashboard.no_lessons": "No lessons planned today.",
 
   "students.title": "Students",
   "students.new": "Add student",
@@ -446,7 +436,6 @@ export const en: Record<MessageKey, string> = {
   "audit.subject": "Record",
   "audit.empty": "No entries.",
 
-  "day.title": "My day",
   "day.planned": "{h} of {max} h planned",
   "day.document": "Document",
   "day.view": "View",
@@ -511,4 +500,6 @@ export const en: Record<MessageKey, string> = {
 
   "legal.imprint": "Legal notice",
   "legal.privacy": "Privacy policy",
+
+  ...roadEn,
 };

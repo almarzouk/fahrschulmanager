@@ -1,30 +1,29 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState, type CSSProperties } from "react";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
-import { CalendarPlus, ChevronLeft, ChevronRight } from "lucide-react";
+import { CalendarPlus } from "lucide-react";
 import { cn } from "cn";
 import { Button } from "@/components/ui/button";
+import { Stepper } from "@/components/app/filters";
 import { NativeSelect } from "@/components/app/form";
 import { PageHeader, QueryView } from "@/components/app/states";
 import { BookLessonDialog } from "@/components/domain/book-dialog";
 import { LessonDetailDialog, ReasonDialog, typeName } from "@/components/domain/lessons";
+import { useUrlState } from "@/components/viz";
+import { clock } from "@/components/road/road";
+import { TypeSign } from "@/components/road/signs";
+import { Seats } from "@/components/road/details";
 import { api } from "@/lib/api";
 import { useMeta } from "@/lib/auth";
-import { addDays, dayMonth, isoDay, minutesOfDay, startOfWeek, time, weekday } from "@/lib/format";
+import { addDays, dayMonth, dayOr, isoDay, minutesOfDay, startOfWeek, time, weekday } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
-import type { Lesson } from "@/lib/types";
-
-interface CalendarData {
-  lessons: Lesson[];
-  theory: { id: number; starts_at: string; ends_at: string; topic: string; number: number; kind: string; instructor: { id: number; name: string }; attendees: number; capacity: number }[];
-  absences: { id: number; instructor_id: number; instructor: string; starts_on: string; ends_on: string; reason: string }[];
-  vehicle_blocks: { id: number; plate: string; starts_at: string; ends_at: string; kind: string }[];
-}
+import type { CalendarData, Lesson } from "@/lib/types";
+import { useNow } from "@/lib/use-now";
 
 const START = 7 * 60;
 const END = 21 * 60;
-const PX_PER_MIN = 0.9;
+const PX_PER_MIN = 1.05;
 
 interface Placed<T> {
   item: T;
@@ -56,9 +55,14 @@ function isoWeek(d: Date) {
 export default function CalendarPage() {
   const { t, locale } = useI18n();
   const meta = useMeta();
-  const [monday, setMonday] = useState(() => startOfWeek(new Date()));
-  const [instructor, setInstructor] = useState("");
-  const [branch, setBranch] = useState("");
+  const [week, setWeek] = useUrlState<string>("woche", "");
+  const thisMonday = isoDay(startOfWeek(new Date()));
+  const start = dayOr(week, thisMonday);
+  const monday = useMemo(() => startOfWeek(new Date(start + "T12:00:00")), [start]);
+  const setMonday = (d: Date) => setWeek(isoDay(d) === thisMonday ? "" : isoDay(d));
+  const [instructor, setInstructor] = useUrlState<string>("lehrer", "");
+  const [branch, setBranch] = useUrlState<string>("filiale", "");
+  const [phoneDay, setPhoneDay] = useState("");
   const [detail, setDetail] = useState<Lesson | null>(null);
   const [cancel, setCancel] = useState<Lesson | null>(null);
   const [booking, setBooking] = useState<{ day?: string } | null>(null);
@@ -74,29 +78,30 @@ export default function CalendarPage() {
     queryFn: async () => (await api<{ data: CalendarData }>(`/calendar?${params}`)).data,
     placeholderData: keepPreviousData,
   });
-  const today = isoDay(new Date());
+  const now = useNow();
+  const today = isoDay(new Date(now));
+  const minute = minutesOfDay(new Date(now).toISOString());
+  // Phones show one day: the chosen one, today, or the first of the week.
+  const shown = days.find((d) => isoDay(d) === phoneDay) ?? days.find((d) => isoDay(d) === today) ?? days[0];
+  // Wide weeks scroll sideways: start at the current day.
+  const toToday = useCallback((el: HTMLDivElement | null) => {
+    const box = el?.closest<HTMLElement>(".cal");
+    if (el && box) box.scrollLeft = Math.max(0, el.offsetLeft - 150);
+  }, []);
 
   return (
     <>
       <PageHeader
         title={t("calendar.title")}
-        description={`${t("calendar.week", { n: isoWeek(monday) })} · ${dayMonth(days[0], locale)} – ${dayMonth(days[5], locale)}`}
+        description={`${t("calendar.week", { n: isoWeek(monday) })}, ${dayMonth(days[0], locale)} – ${dayMonth(days[5], locale)}`}
         actions={
           <Button onClick={() => setBooking({})}>
             <CalendarPlus aria-hidden /> {t("calendar.new")}
           </Button>
         }
       />
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        <Button variant="outline" size="icon" onClick={() => setMonday(addDays(monday, -7))} aria-label={t("calendar.prev")}>
-          <ChevronLeft aria-hidden />
-        </Button>
-        <Button variant="outline" onClick={() => setMonday(startOfWeek(new Date()))}>
-          {t("common.today")}
-        </Button>
-        <Button variant="outline" size="icon" onClick={() => setMonday(addDays(monday, 7))} aria-label={t("calendar.next")}>
-          <ChevronRight aria-hidden />
-        </Button>
+      <div className="filters">
+        <Stepper prev={t("calendar.prev")} next={t("calendar.next")} now={t("common.today")} at={start === thisMonday} onPrev={() => setMonday(addDays(monday, -7))} onNow={() => setWeek("")} onNext={() => setMonday(addDays(monday, 7))} />
         <NativeSelect aria-label={t("common.instructor")} className="w-48" value={instructor} onChange={(e) => setInstructor(e.target.value)}>
           <option value="">{t("calendar.all_instructors")}</option>
           {meta.data?.instructors.map((i) => (
@@ -133,38 +138,39 @@ export default function CalendarPage() {
               ...b.theory.map((x) => ({ starts_at: x.starts_at, ends_at: x.ends_at, theory: x })),
             ]);
           });
-          const cols = `3.5rem ${layouts.map((l) => `minmax(${Math.max(160, l.lanes * 120)}px, ${l.lanes}fr)`).join(" ")}`;
+          const cols = `4rem ${layouts.map((l) => `minmax(${Math.max(168, l.lanes * 122)}px, ${l.lanes}fr)`).join(" ")}`;
           return (
             <>
               {/* Desktop: week grid */}
-              <div className="hidden overflow-x-auto rounded-xl border bg-card md:block">
+              <div className="cal panel relative hidden overflow-x-auto md:block">
                 <div className="grid" style={{ gridTemplateColumns: cols }}>
-                  <div className="border-b" />
+                  <div className="sticky left-0 z-10 bg-card" />
                   {days.map((d) => (
-                    <div key={d.toISOString()} className={cn("border-b border-l px-2 py-2 text-sm", isoDay(d) === today && "bg-primary/5")}>
-                      <button type="button" className="font-medium hover:underline" onClick={() => setBooking({ day: isoDay(d) })} title={t("calendar.new")}>
+                    <div key={d.toISOString()} ref={isoDay(d) === today ? toToday : undefined} className="border-l px-2 pt-3 pb-2">
+                      <button type="button" className={cn("sticky left-20", isoDay(d) === today ? "signpost" : "min-h-10 rounded-md px-2 text-lg font-bold hover:bg-muted")} onClick={() => setBooking({ day: isoDay(d) })} title={t("calendar.new")}>
                         {weekday(d, locale)} {dayMonth(d, locale)}
                       </button>
                       {byDay(d).absences.map((a) => (
-                        <p key={a.id} className="truncate text-xs text-warning">
+                        <p key={a.id} className="mt-1 truncate px-2 text-xs font-semibold text-warning">
                           {a.instructor} {t("calendar.absent")}
                         </p>
                       ))}
                     </div>
                   ))}
-                  <div className="relative" style={{ height: (END - START) * PX_PER_MIN }}>
+                  <div className="sticky left-0 z-10 bg-card" aria-hidden style={{ height: (END - START) * PX_PER_MIN }}>
                     {Array.from({ length: (END - START) / 60 }, (_, i) => (
-                      <span key={i} className="absolute right-1 -translate-y-1/2 text-[11px] text-muted-foreground tabular-nums" style={{ top: i * 60 * PX_PER_MIN }}>
-                        {String(7 + i).padStart(2, "0")}:00
+                      <span key={i} className={cn("absolute right-3 text-sm font-semibold text-muted-foreground tabular-nums", i && "-translate-y-1/2")} style={{ top: i * 60 * PX_PER_MIN }}>
+                        {7 + i}
                       </span>
                     ))}
+                    {days.some((d) => isoDay(d) === today) && minute > START && minute < END && <b className="cal-hour-now" style={{ top: (minute - START) * PX_PER_MIN }}>{clock(minute)}</b>}
                   </div>
                   {days.map((d, di) => {
                     const { placed, lanes } = layouts[di];
                     return (
-                      <div key={d.toISOString()} className={cn("relative border-l", isoDay(d) === today && "bg-primary/5")} style={{ height: (END - START) * PX_PER_MIN }}>
+                      <div key={d.toISOString()} className="relative border-l bg-[#f7f9fa]" style={{ height: (END - START) * PX_PER_MIN }}>
                         {Array.from({ length: (END - START) / 60 }, (_, i) => (
-                          <div key={i} className="absolute inset-x-0 border-t border-dashed border-border/70" style={{ top: i * 60 * PX_PER_MIN }} />
+                          <div key={i} className="absolute inset-x-0 border-t" style={{ top: i * 60 * PX_PER_MIN }} />
                         ))}
                         {placed.map(({ item, lane }) => {
                           const top = (minutesOfDay(item.starts_at) - START) * PX_PER_MIN;
@@ -173,10 +179,11 @@ export default function CalendarPage() {
                             const s = item.theory;
                             const h = (minutesOfDay(s.ends_at) - minutesOfDay(s.starts_at)) * PX_PER_MIN;
                             return (
-                              <div key={`t${s.id}`} className="absolute overflow-hidden rounded-md border border-dashed border-primary/50 bg-primary/10 px-1.5 py-0.5 text-[11px]" style={{ ...pos, height: h }}>
-                                <p className="font-semibold">{t("calendar.theory")} {s.number}</p>
-                                <p className="truncate">{s.topic}</p>
-                                <p className="truncate text-muted-foreground">{s.instructor.name} · {s.attendees}/{s.capacity}</p>
+                              <div key={`t${s.id}`} className="absolute overflow-hidden rounded-md border-2 border-foreground bg-card px-2 py-1 text-sm leading-tight" style={{ ...pos, height: h - 3 }}>
+                                <Seats taken={s.attendees} seats={s.capacity} className="cal-seats" />
+                                <p className="mt-1 truncate font-bold">{s.topic}</p>
+                                <p className="truncate">{time(s.starts_at, locale)}, {s.attendees}/{s.capacity}</p>
+                                <p className="truncate text-muted-foreground">{s.instructor.name}</p>
                               </div>
                             );
                           }
@@ -187,21 +194,24 @@ export default function CalendarPage() {
                               key={l.id}
                               type="button"
                               onClick={() => setDetail(l)}
-                              className={cn(
-                                "absolute overflow-hidden rounded-md border-l-4 bg-background px-1.5 py-0.5 text-left text-[11px] leading-tight shadow-xs ring-1 ring-border transition hover:z-10 hover:shadow-md focus-visible:z-10",
-                                l.status === "completed" && "bg-muted/60",
-                                l.status === "late_cancelled" && "line-through opacity-60",
-                              )}
-                              style={{ ...pos, height: h - 2, borderLeftColor: l.instructor?.color }}
+                              className="cal-lesson"
+                              data-driven={new Date(l.ends_at).getTime() <= now || undefined}
+                              data-lost={l.status === "late_cancelled" || undefined}
+                              title={`${l.student?.name}, ${typeName(l, locale)}, ${l.instructor?.name}${l.vehicle ? `, ${l.vehicle.plate}` : ""}`}
+                              style={{ ...pos, height: h - 3, "--done": Math.min(100, Math.max(0, ((now - new Date(l.starts_at).getTime()) / (l.minutes * 60_000)) * 100)) } as CSSProperties}
                             >
-                              <span className="block truncate"><span className="font-semibold tabular-nums">{time(l.starts_at, locale)}</span> {l.student?.name}</span>
-                              <span className="block truncate text-muted-foreground">
-                                {typeName(l, locale)} · {l.instructor?.name.split(" ")[0]}
-                                {l.vehicle ? ` · ${l.vehicle.plate}` : ""}
+                              <span className="flex items-center gap-1.5">
+                                <b style={{ background: l.instructor?.color }}>{time(l.starts_at, locale)}</b>
+                                {l.type && l.type.code !== "practice" && <TypeSign code={l.type.code} className="size-4.5 shrink-0" />}
+                                <span className="truncate text-muted-foreground">{l.instructor?.name.split(" ")[0]}</span>
                               </span>
+                              <span className="block truncate font-bold">{l.student?.name}</span>
                             </button>
                           );
                         })}
+                        {isoDay(d) === today && minute > START && minute < END && (
+                          <div className="cal-now" style={{ top: (minute - START) * PX_PER_MIN }} aria-hidden />
+                        )}
                       </div>
                     );
                   })}
@@ -209,35 +219,43 @@ export default function CalendarPage() {
               </div>
 
               {/* Mobile: agenda */}
-              <div className="space-y-4 md:hidden">
-                {days.map((d) => {
+              <div className="md:hidden">
+                <div role="group" aria-label={t("common.date")} className="mb-3 grid grid-cols-6 gap-1.5">
+                  {days.map((d) => (
+                    <button key={d.toISOString()} type="button" aria-pressed={isoDay(d) === isoDay(shown)} onClick={() => setPhoneDay(isoDay(d))} className="panel min-h-14 text-center leading-tight font-extrabold aria-pressed:bg-foreground aria-pressed:text-white">
+                      {weekday(d, locale)}
+                      <span className="block text-sm font-semibold">{byDay(d).lessons.length}</span>
+                    </button>
+                  ))}
+                </div>
+                {[shown].map((d) => {
                   const { lessons, theory, absences } = byDay(d);
                   return (
-                    <section key={d.toISOString()} className="rounded-xl border bg-card">
-                      <h2 className={cn("border-b px-3 py-2 text-sm font-semibold", isoDay(d) === today && "text-primary")}>
-                        {weekday(d, locale, "long")} {dayMonth(d, locale)}
+                    <section key={d.toISOString()} className="panel">
+                      <h2 className="px-3 pt-3 pb-1 text-lg font-extrabold">
+                        <span className={isoDay(d) === today ? "signpost" : "px-1"}>{weekday(d, locale, "long")} {dayMonth(d, locale)}</span>
                       </h2>
                       {absences.map((a) => (
-                        <p key={a.id} className="px-3 pt-2 text-xs text-warning">
+                        <p key={a.id} className="px-4 pt-1 text-xs font-semibold text-warning">
                           {a.instructor} {t("calendar.absent")}
                         </p>
                       ))}
                       <ul className="divide-y text-sm">
-                        {[...theory.map((s) => ({ k: `t${s.id}`, at: s.starts_at, node: <span>{t("day.theory", { topic: s.topic })} · {s.instructor.name}</span> })),
+                        {[...theory.map((s) => ({ k: `t${s.id}`, at: s.starts_at, node: <span className="text-base font-bold">{t("day.theory", { topic: s.topic })}<span className="block text-sm font-normal text-muted-foreground">{s.instructor.name}</span></span> })),
                           ...lessons.map((l) => ({
                             k: `l${l.id}`,
                             at: l.starts_at,
                             node: (
-                              <button type="button" className="text-left" onClick={() => setDetail(l)}>
-                                <span className="mr-2 inline-block size-2 rounded-full" style={{ background: l.instructor?.color }} aria-hidden />
-                                {l.student?.name} · {typeName(l, locale)} · {l.instructor?.name}
+                              <button type="button" className="min-w-0 flex-1 text-left" onClick={() => setDetail(l)}>
+                                <span className="flex items-center gap-2 text-base font-bold"><TypeSign code={l.type?.code ?? "practice"} className="size-5 shrink-0" /> {l.student?.name}</span>
+                                <span className="text-muted-foreground">{typeName(l, locale)}, {l.instructor?.name}</span>
                               </button>
                             ),
                           }))]
                           .sort((a, b) => a.at.localeCompare(b.at))
                           .map((e) => (
-                            <li key={e.k} className="flex gap-3 px-3 py-2">
-                              <span className="w-12 shrink-0 tabular-nums text-muted-foreground">{time(e.at, locale)}</span>
+                            <li key={e.k} className="flex gap-3 px-4 py-2.5">
+                              <span className="w-12 shrink-0 text-base font-bold tabular-nums">{time(e.at, locale)}</span>
                               {e.node}
                             </li>
                           ))}

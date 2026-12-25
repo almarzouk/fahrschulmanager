@@ -1,30 +1,34 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "@fontsource-variable/sofia-sans-semi-condensed";
+@import "../components/viz/viz.css";
+@import "../components/road/road.css";
 
 @custom-variant dark (&:is(.dark *));
 
+/* The road by day: traffic yellow, asphalt ink, white sign plates on a light, cool ground. */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono);
+  --font-sans: "Sofia Sans Semi Condensed Variable", "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-heading: var(--font-sans);
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.4;
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.45;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.5;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.3;
+  --color-link: var(--link);
+  --color-ink: var(--foreground);
+  --color-sign: var(--sign);
+  --color-road: var(--road);
+  --color-kerb: var(--kerb);
   --color-success: var(--success);
   --color-warning: var(--warning);
-  --font-heading: var(--font-sans);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -41,103 +45,291 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-sm: 3px;
+  --radius-md: 5px;
+  --radius-lg: 6px;
+  --radius-xl: 10px;
+  --radius-2xl: 12px;
+  --radius-3xl: 14px;
+  --radius-4xl: 6px;
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.47 0.09 186.391);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.967 0.012 186);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.48 0.01 250);
-  --accent: oklch(0.96 0.02 186);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.53 0.22 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.6 0.1 186);
-  --chart-1: oklch(0.511 0.096 186.391);
-  --chart-2: oklch(0.546 0.245 262.881);
-  --chart-3: oklch(0.666 0.179 58.318);
-  --chart-4: oklch(0.558 0.288 302.321);
-  --chart-5: oklch(0.586 0.253 17.585);
-  --radius: 0.625rem;
-  --success: oklch(0.47 0.13 150.069);
-  --warning: oklch(0.5 0.15 48.998);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
+  --background: #edf0f3;
+  --foreground: #1b1f24;
+  --card: #fff;
+  --card-foreground: #1b1f24;
+  --popover: #fff;
+  --popover-foreground: #1b1f24;
+  --sign: #ffcc00; /* traffic yellow, always with ink on it (11:1) */
+  --primary: var(--sign);
+  --primary-foreground: #1b1f24;
+  --link: #0b4a94; /* motorway blue, 8.6:1 on white */
+  --secondary: #e2e7eb;
+  --secondary-foreground: #1b1f24;
+  --muted: #edf0f3;
+  --muted-foreground: #535c66; /* 6.7:1 on white, 5.9:1 on the ground */
+  --accent: #fff4c2;
+  --accent-foreground: #1b1f24;
+  --destructive: #b8121b;
+  --border: #dbe0e5;
+  --input: #87919b;
+  --ring: #1b1f24;
+  --success: #1c6b43;
+  --warning: #8a4b00;
+  --road: #dce1e6;
+  --kerb: #b6bfc8;
+  --radius: 6px;
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --viz-ink: var(--foreground);
+  --viz-muted: var(--muted-foreground);
+  --viz-line: #e6eaed;
+  --viz-quiet: #aab4bd;
+  --viz-hover: #edf0f3;
+  --viz-1: #dba400;
+  --viz-2: #1566c0;
+  --viz-3: #277f4f;
+  --viz-4: #c8501e;
+  --viz-5: #553f9e;
+  --viz-6: #6b7885;
+  --viz-good: var(--success);
+  --viz-warn: var(--warning);
+  --viz-bad: var(--destructive);
+  --viz-tip: var(--foreground);
+  --viz-on: var(--foreground);
+  --viz-radius: 10px;
+  --viz-edge: 0 solid transparent;
+  --viz-pad: 24px;
+
+  /* Lesson types keep their colour everywhere: city yellow, rural green, motorway blue, exam orange, night indigo. */
+  --t-practice: #dba400;
+  --t-overland: #277f4f;
+  --t-highway: #1566c0;
+  --t-exam_prep: #c8501e;
+  --t-night: #553f9e;
+
+  --plate-yellow: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2280%22 height=%2240%22 viewBox=%220 0 80 40%22%3E%3Cg%3E%3Cpath d=%22M6 0H59.5Q62.5 0 64.4 2.3L78.6 18.2Q80 20 78.6 21.8L64.4 37.7Q62.5 40 59.5 40H6Q0 40 0 34V6Q0 0 6 0Z%22 fill=%22%23ffcc00%22/%3E%3Cpath d=%22M6.5 2.8H59.2Q61.3 2.8 62.6 4.4L75.6 19Q76.4 20 75.6 21L62.6 35.6Q61.3 37.2 59.2 37.2H6.5Q2.8 37.2 2.8 33.5V6.5Q2.8 2.8 6.5 2.8Z%22 fill=%22none%22 stroke=%22%231b1f24%22 stroke-width=%221.7%22/%3E%3C/g%3E%3C/svg%3E");
+  --plate-white: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2280%22 height=%2240%22 viewBox=%220 0 80 40%22%3E%3Cg%3E%3Cpath d=%22M6 0H59.5Q62.5 0 64.4 2.3L78.6 18.2Q80 20 78.6 21.8L64.4 37.7Q62.5 40 59.5 40H6Q0 40 0 34V6Q0 0 6 0Z%22 fill=%22%23ffffff%22/%3E%3Cpath d=%22M6.5 2.8H59.2Q61.3 2.8 62.6 4.4L75.6 19Q76.4 20 75.6 21L62.6 35.6Q61.3 37.2 59.2 37.2H6.5Q2.8 37.2 2.8 33.5V6.5Q2.8 2.8 6.5 2.8Z%22 fill=%22none%22 stroke=%22%231b1f24%22 stroke-width=%221.7%22/%3E%3C/g%3E%3C/svg%3E");
+  --plate-back: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2280%22 height=%2240%22 viewBox=%220 0 80 40%22%3E%3Cg transform=%22matrix(-1 0 0 1 80 0)%22%3E%3Cpath d=%22M6 0H59.5Q62.5 0 64.4 2.3L78.6 18.2Q80 20 78.6 21.8L64.4 37.7Q62.5 40 59.5 40H6Q0 40 0 34V6Q0 0 6 0Z%22 fill=%22%23ffcc00%22/%3E%3Cpath d=%22M6.5 2.8H59.2Q61.3 2.8 62.6 4.4L75.6 19Q76.4 20 75.6 21L62.6 35.6Q61.3 37.2 59.2 37.2H6.5Q2.8 37.2 2.8 33.5V6.5Q2.8 2.8 6.5 2.8Z%22 fill=%22none%22 stroke=%22%231b1f24%22 stroke-width=%221.7%22/%3E%3C/g%3E%3C/svg%3E");
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply bg-background text-foreground;
+    @apply border-border;
   }
   html {
     @apply font-sans;
+    font-size: 100%;
+    scroll-padding-top: 8rem;
   }
-}
-@layer base {
-  :focus-visible {
-    @apply outline-2 outline-offset-2 outline-ring;
+  body {
+    @apply bg-background text-base text-foreground;
+    font-weight: 440;
+    -webkit-font-smoothing: antialiased;
   }
   h1, h2, h3 {
-    @apply tracking-tight;
+    text-wrap: balance;
+    letter-spacing: -0.012em;
+  }
+  button, [role="button"], summary, select, label:has(input[type="checkbox"], input[type="radio"]) {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  /* Visible keyboard focus everywhere (WCAG 2.4.7): ink ring with a white gap, works on yellow, white and grey. */
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  ::selection {
+    background: var(--sign);
+    color: var(--foreground);
+  }
+}
+
+@layer components {
+  .panel {
+    background: var(--card);
+    color: var(--card-foreground);
+    border-radius: var(--radius-xl);
+  }
+
+  /* Direction sign: a plate with an inner line that ends in a point. The plate is a border image, so the focus ring stays whole. */
+  .signpost {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    border: 0 solid transparent;
+    border-width: 0 22px 0 10px;
+    border-image: var(--plate-yellow) 0 22 0 10 fill / 0 22px 0 10px stretch;
+    color: var(--foreground);
+    font-weight: 700;
+    padding: 0 2px 0 6px;
+  }
+  .signpost-white {
+    border-image-source: var(--plate-white);
+  }
+  .signpost-back {
+    border-width: 0 10px 0 22px;
+    border-image: var(--plate-back) 0 10 0 22 fill / 0 10px 0 22px stretch;
+    padding: 0 6px 0 2px;
+  }
+
+  /* Square sign plate with the inner line of real road signs. */
+  .plate-sign {
+    position: relative;
+    background: var(--sign);
+    color: var(--foreground);
+    border-radius: 14px;
+  }
+  .plate-sign::before {
+    content: "";
+    position: absolute;
+    inset: 7px;
+    border: 2.5px solid var(--foreground);
+    border-radius: 9px;
+    pointer-events: none;
+  }
+
+  /* Distance board: yellow plate, places left, figures right */
+  .board { position: relative; flex: 1; display: flex; flex-direction: column; background: var(--sign); color: var(--foreground); border-radius: 14px; padding: 26px 24px 20px; }
+  .board::before { content: ""; position: absolute; inset: 6px; border: 2.5px solid var(--foreground); border-radius: 9px; pointer-events: none; }
+  .board h2 { font-size: 1.75rem; font-weight: 900; line-height: 1.05; }
+  .board > p { font-weight: 600; }
+  .board ul { margin-top: 10px; flex: 1; display: grid; grid-auto-rows: 1fr; }
+  .board li a { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 100%; min-height: 58px; margin-inline: -8px; padding: 4px 8px; border-radius: 6px; font-size: 1.3125rem; font-weight: 700; line-height: 1.1; transition: background-color 0.15s; }
+  .board li + li { border-top: 2px solid rgb(27 31 36 / 0.16); }
+  .board li a:hover { background: #fff; }
+  .board li small { display: block; margin-top: 3px; font-size: 0.9375rem; font-weight: 600; }
+  .board li b { font-size: 2.125rem; font-weight: 900; line-height: 1; letter-spacing: -0.02em; }
+  .board-extra { display: flex; align-items: center; gap: 14px; margin: 6px 10px 0; padding: 12px 16px; background: #fff; border: 2.5px solid var(--foreground); border-radius: 8px; font-weight: 700; line-height: 1.25; }
+  .board-extra li + li { margin-top: 6px; }
+  .board-extra a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+
+  .diamonds { flex: 1; display: flex; flex-wrap: wrap; gap: 9px; min-width: 200px; padding: 4px; }
+  .diamonds i { width: 17px; height: 17px; rotate: 45deg; border-radius: 3px; background: var(--sign); border: 2px solid #fff; outline: 1.5px solid var(--foreground); }
+  .diamonds i[data-failed] { background: #fff; border-color: var(--destructive); outline-color: var(--destructive); }
+
+  /* Calendar: a lesson is a road marking, the time sits on the paint of its instructor's car */
+  .cal-lesson { position: absolute; overflow: hidden; padding: 3px 6px 2px 4px; border-radius: 5px; background: linear-gradient(#ffefb0 calc(var(--done, 0) * 1%), #fff 0); box-shadow: inset 0 0 0 1px var(--kerb); text-align: start; font-size: 0.9375rem; line-height: 1.25; }
+  .cal-lesson b { padding: 0 5px; border-radius: 3px; color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .cal-lesson[data-driven] { background: #ffefb0; box-shadow: none; }
+  .cal-lesson[data-driven] .text-muted-foreground { color: #4a4a3c; }
+  .cal-lesson[data-lost] { background: repeating-linear-gradient(-58deg, #fff 0 6px, #f8e3e3 6px 9px); }
+  .cal-lesson[data-lost] span { text-decoration: line-through; }
+  .cal-lesson { z-index: 2; }
+  .cal-lesson:hover, .cal-lesson:focus-visible { z-index: 5; box-shadow: inset 0 0 0 2px var(--foreground); }
+  .cal-seats { gap: 2px !important; }
+  .cal-seats i { height: 9px; box-shadow: none; }
+  .cal-now { position: absolute; z-index: 1; inset-inline: 0; height: 0; border-top: 2.5px solid var(--foreground); pointer-events: none; }
+  .cal-hour-now { position: absolute; right: 4px; translate: 0 -50%; padding: 1px 7px; background: var(--sign); border: 2.5px solid var(--foreground); border-radius: 6px; font-weight: 800; line-height: 1.25; font-variant-numeric: tabular-nums; }
+
+  /* Card heading, label and value pairs */
+  .card-title { font-size: 1.375rem; font-weight: 800; line-height: 1.15; letter-spacing: -0.012em; }
+  .facts { display: grid; grid-template-columns: fit-content(60%) minmax(0, 1fr); gap: 7px 22px; }
+  .facts dt { color: var(--muted-foreground); }
+  .facts dd { font-weight: 600; overflow-wrap: anywhere; }
+  @media (width < 640px) { .facts { grid-template-columns: fit-content(42%) minmax(0, 1fr); } .facts dt { hyphens: auto; } }
+
+  .figure { font-size: 2.75rem; font-weight: 900; line-height: 1; letter-spacing: -0.025em; }
+  .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 20px; }
+  /* One row on phones as well: it can be pushed aside, the picture below stays in sight. */
+  @media (width < 640px) {
+    .filters { flex-wrap: nowrap; overflow-x: auto; margin: -5px -16px 11px; padding: 5px 16px; scrollbar-width: none; }
+    .filters > * { flex: none; }
+    .filters .vz-choice { flex-wrap: nowrap; }
+  }
+
+  /* Public pages */
+  .landing-head { font-size: clamp(3rem, 1.2rem + 6.4vw, 6.75rem); font-weight: 900; line-height: 0.9; letter-spacing: -0.035em; }
+  .landing-title { font-size: clamp(2.25rem, 1.4rem + 2.8vw, 3.75rem); font-weight: 900; line-height: 0.98; letter-spacing: -0.025em; }
+  .landing-sub { font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.5rem); font-weight: 900; line-height: 1.02; letter-spacing: -0.02em; }
+
+  /* Signpost: a steel mast with one arm per role */
+  .signmast { position: relative; padding: 0 0 20px 0; }
+  .signmast::before { content: ""; position: absolute; top: 6px; bottom: calc(-1 * var(--foot, 0px)); left: 46px; width: 16px; background: linear-gradient(90deg, #98a3ad, #d5dbe0 45%, #8b96a0); border-radius: 4px 4px 0 0; }
+  .signmast ul { position: relative; display: grid; gap: 7px; margin-top: 7px; }
+  .mast-top { position: relative; display: inline-block; max-width: 100%; background: #fff; border: 2.5px solid var(--foreground); border-radius: 9px; padding: 9px 18px 11px; }
+  .mast-top h2, .mast-top h3 { font-size: 1.375rem; font-weight: 900; line-height: 1.1; }
+  .mast-top p { line-height: 1.25; }
+  .arm {
+    display: flex; width: 100%; min-height: 66px; align-items: center; justify-content: space-between; gap: 12px; text-align: start;
+    border: 0 solid transparent; border-width: 0 40px 0 18px;
+    border-image: var(--plate-yellow) 0 22 0 10 fill / 0 40px 0 18px stretch;
+    padding: 6px 0 6px 6px; font-size: 1.625rem; font-weight: 900; line-height: 1.05; letter-spacing: -0.015em; transition: translate 0.2s;
+  }
+  .arm small { display: block; margin-top: 2px; font-size: 1rem; font-weight: 600; letter-spacing: 0; }
+  .arm:hover:not(:disabled) { border-image-source: var(--plate-white); translate: 8px 0; }
+  .mast-error { position: relative; margin-top: 8px; padding: 10px 16px; background: #fff; border: 2.5px solid var(--destructive); border-radius: 8px; font-weight: 700; color: var(--destructive); }
+
+  /* the mast stands at the kerb */
+  .login-page { --foot: 46px; }
+  @media (width < 640px) { .login-page { --foot: 27px; } }
+  .login-road { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; padding: 0 clamp(16px, 8vw, 140px) 26px; background: linear-gradient(transparent calc(100% - 58px), var(--kerb) 0 calc(100% - 55px), var(--road) 0 calc(100% - 3px), var(--kerb) 0); position: relative; }
+  .login-road::after { content: ""; position: absolute; inset: auto 0 24px; height: 4px; background: repeating-linear-gradient(90deg, #fff 0 34px, transparent 34px 62px); z-index: 0; }
+  .login-road svg { position: relative; z-index: 1; width: 168px; height: auto; animation: arrive 1.4s cubic-bezier(0.2, 0.75, 0.2, 1) backwards; }
+  .login-road svg:nth-child(2) { animation-delay: 0.12s; }
+  .login-road svg:first-child { animation-delay: 0.24s; }
+  @keyframes arrive { from { translate: -60vw 0; } }
+  @media (width < 640px) { .login-road svg { width: 118px; } .login-road svg:last-child { display: none; } }
+
+  /* Booking example */
+  .slotroad { position: relative; padding-top: 38px; }
+  .slotroad > p { position: relative; z-index: 3; pointer-events: none; width: fit-content; padding-right: 8px; background: var(--card); font-weight: 700; margin-bottom: 4px; }
+  .slotroad-lane { position: relative; height: 46px; background: var(--road); border-block: 2.5px solid var(--kerb); margin-bottom: 12px; }
+  .slotroad-lane i { position: absolute; inset-block: 5px; padding: 0 1.5px; font-style: normal; }
+  .slotroad-lane i span { display: block; height: 100%; padding: 0 6px; background: #fff; border-radius: 3px; font-weight: 700; font-size: 0.875rem; line-height: 31px; overflow: hidden; white-space: nowrap; text-overflow: clip; }
+  .slotroad-lane i[data-hit] span { background: var(--destructive); color: #fff; }
+  .slotroad-new { position: absolute; top: 0; bottom: 4px; border: 3px solid var(--destructive); border-radius: 6px; pointer-events: none; transition: left 0.12s; z-index: 2; }
+  .slotroad-new[data-ok] { border-color: var(--foreground); background: rgb(255 204 0 / 0.35); }
+  .slotroad-new b { position: absolute; top: -3px; left: 50%; translate: -50% 0; padding: 2px 9px; background: var(--sign); border: 2.5px solid var(--foreground); border-radius: 6px; font-weight: 800; line-height: 1.3; white-space: nowrap; }
+  .slotroad input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; z-index: 3; touch-action: pan-y; }
+  .slotroad:has(input:focus-visible) .slotroad-new { outline: 3px solid var(--ring); outline-offset: 3px; }
+  @media (width < 640px) { .slotroad-lane i span { font-size: 0; } }
+
+  .cancel-road { position: relative; height: 34px; margin: 8px 0 4px; background: var(--road); border-block: 2.5px solid var(--kerb); }
+  .cancel-road > span { position: absolute; inset: 0 auto 0 0; background: repeating-linear-gradient(-58deg, #f0b9bc 0 12px, #fff 12px 24px); }
+  .cancel-road input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; appearance: none; background: none; cursor: ew-resize; }
+  .cancel-road input::-webkit-slider-thumb { appearance: none; width: 26px; height: 44px; background: var(--sign); border: 2.5px solid var(--foreground); border-radius: 6px; }
+  .cancel-road input::-moz-range-thumb { width: 21px; height: 39px; background: var(--sign); border: 2.5px solid var(--foreground); border-radius: 6px; }
+
+  /* Town sign */
+  .town-sign { display: grid; justify-items: center; background: var(--sign); border-radius: 8px; padding: 16px 12px 14px; box-shadow: inset 0 0 0 3px var(--sign), inset 0 0 0 5.5px var(--foreground); font-weight: 700; line-height: 1.15; text-align: center; }
+  .town-sign b { font-size: 1.875rem; font-weight: 900; letter-spacing: -0.02em; }
+
+  /* Number plate */
+  .kfz {
+    display: inline-flex;
+    align-items: stretch;
+    overflow: hidden;
+    border-radius: 4px;
+    background: #fff;
+    color: #111;
+    box-shadow: inset 0 0 0 1.5px #1b1f24;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+  .kfz::before {
+    content: "";
+    width: 0.55em;
+    background: #0b4a94;
+  }
+  .kfz > span {
+    padding: 0 0.4em 0 0.35em;
+  }
+
+  .link {
+    color: var(--link);
+    font-weight: 600;
+    text-underline-offset: 3px;
+  }
+  .link:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
   }
 }
 
@@ -154,6 +346,7 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     transition-duration: 0.01ms !important;
   }
 }

@@ -7,7 +7,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "cn";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { LessonStatus } from "@/components/app/bits";
@@ -16,6 +16,8 @@ import { ErrorState, LoadingState, PageHeader } from "@/components/app/states";
 import { SignatureImage, typeName } from "@/components/domain/lessons";
 import { RatingDots } from "@/components/domain/progress";
 import { SignaturePad } from "@/components/domain/signature-pad";
+import { NumberPlate } from "@/components/road/details";
+import { TypeSign } from "@/components/road/signs";
 import { api } from "@/lib/api";
 import { useMeta } from "@/lib/auth";
 import { date, dateTime, time } from "@/lib/format";
@@ -72,19 +74,20 @@ export default function LessonDocumentPage() {
   return (
     <>
       <PageHeader
-        title={l.status === "booked" ? t("complete.title") : `${typeName(l, locale)} · ${date(l.starts_at, locale)}`}
+        title={l.status === "booked" ? t("complete.title") : `${typeName(l, locale)}, ${date(l.starts_at, locale)}`}
         description={
           <span className="flex flex-wrap items-center gap-2">
-            {l.student?.name} · {typeName(l, locale)} · {date(l.starts_at, locale)} {time(l.starts_at, locale)}–{time(l.ends_at, locale)}
-            {l.vehicle ? ` · ${l.vehicle.plate}` : ""} <LessonStatus status={l.status} />
+            <TypeSign code={l.type?.code ?? "practice"} className="size-7" />
+            <b className="text-lg text-foreground">{l.student?.name}</b> {typeName(l, locale)}, {date(l.starts_at, locale)}, {time(l.starts_at, locale)}–{time(l.ends_at, locale)}
+            {l.vehicle ? <NumberPlate plate={l.vehicle.plate} className="text-sm" /> : null} <LessonStatus status={l.status} />
           </span>
         }
-        actions={<Link href="/fahrlehrer" className="text-sm text-primary hover:underline">{t("common.back")}</Link>}
+        actions={<Link href="/fahrlehrer" className={buttonVariants({ variant: "outline" })}>{t("common.back")}</Link>}
       />
 
       {l.status === "booked" ? (
         <form
-          className="grid gap-5"
+          className="grid grid-cols-[minmax(0,1fr)] gap-5"
           onSubmit={(e) => {
             e.preventDefault();
             if (!svg) {
@@ -94,7 +97,7 @@ export default function LessonDocumentPage() {
             complete.mutate();
           }}
         >
-          <section className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-2">
+          <section className="grid gap-3 panel p-5 sm:grid-cols-2">
             <Field label={t("lesson.notes")} className="sm:col-span-2">
               {(p) => <Textarea {...p} rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={2000} />}
             </Field>
@@ -102,20 +105,20 @@ export default function LessonDocumentPage() {
             <Field label={t("complete.end_km")}>{(p) => <Input {...p} type="number" inputMode="numeric" min={startKm || 0} value={endKm} onChange={(e) => setEndKm(e.target.value)} />}</Field>
           </section>
 
-          <section className="rounded-xl border bg-card p-4" aria-labelledby="rate-h">
-            <h2 id="rate-h" className="font-semibold">{t("complete.ratings")}</h2>
+          <section className="panel p-5" aria-labelledby="rate-h">
+            <h2 id="rate-h" className="card-title">{t("complete.ratings")}</h2>
             <p className="mb-3 text-sm text-muted-foreground">{t("complete.ratings_hint")}</p>
-            <div className="grid gap-5 md:grid-cols-2">
+            <div className="gap-x-12 md:columns-2 [&>div]:mb-6 [&>div]:break-inside-avoid">
               {categories.map((cat) => (
                 <div key={cat}>
-                  <h3 className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t(`skill.cat.${cat}` as MessageKey)}</h3>
-                  <ul className="space-y-2">
+                  <h3 className="mb-1 text-lg font-extrabold">{t(`skill.cat.${cat}` as MessageKey)}</h3>
+                  <ul className="[&>li]:border-t [&>li]:py-1.5 max-sm:[&>li]:py-3">
                     {meta.data!.skills.filter((s) => s.category === cat).map((s) => (
                       <li key={s.id}>
-                        <fieldset className="flex flex-wrap items-center gap-2">
-                          <legend className="mb-1 w-full text-sm sm:mb-0 sm:w-40 sm:float-left">{locale === "de" ? s.name_de : s.name_en}</legend>
+                        <fieldset className="flex flex-wrap items-center gap-1.5">
+                          <legend className="float-left min-w-0 flex-1 basis-40 font-semibold max-sm:basis-full">{locale === "de" ? s.name_de : s.name_en}</legend>
                           {[1, 2, 3, 4, 5].map((n) => (
-                            <label key={n} className={cn("grid size-9 cursor-pointer place-items-center rounded-lg border text-sm font-medium transition-colors has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50", ratings[s.id] === n ? "border-primary bg-primary text-primary-foreground" : "hover:bg-muted")} title={t(`rating.${n}` as MessageKey)}>
+                            <label key={n} className={cn("grid size-10 cursor-pointer place-items-center rounded-md border-2 font-extrabold transition-colors has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring", ratings[s.id] === n ? "border-foreground bg-sign" : ratings[s.id] > n ? "border-transparent bg-[#ffe999]" : "border-input bg-card hover:bg-accent")} title={t(`rating.${n}` as MessageKey)}>
                               <input type="radio" className="sr-only" name={`skill-${s.id}`} value={n} checked={ratings[s.id] === n} onChange={() => setRatings({ ...ratings, [s.id]: n })} />
                               {n}
                               <span className="sr-only">{t(`rating.${n}` as MessageKey)}</span>
@@ -135,8 +138,8 @@ export default function LessonDocumentPage() {
             </div>
           </section>
 
-          <section className="grid gap-3 rounded-xl border bg-card p-4">
-            <h2 className="font-semibold">{t("complete.signature")}</h2>
+          <section className="grid gap-3 panel p-5">
+            <h2 className="card-title">{t("complete.signature")}</h2>
             <Field label={t("complete.signer")}>{(p) => <Input {...p} value={signer} onChange={(e) => setSigner(e.target.value)} required maxLength={120} className="max-w-sm" />}</Field>
             <SignaturePad onChange={onSig} typedName={signer} />
           </section>
@@ -178,9 +181,9 @@ function CompletedView({ lesson: l }: { lesson: Lesson }) {
   };
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      <section className="grid gap-3 rounded-xl border bg-card p-4 text-sm">
+      <section className="grid gap-3 panel p-5 text-sm">
         {l.instructor_notes ? <div><p className="text-muted-foreground">{t("lesson.notes")}</p><p className="whitespace-pre-wrap">{l.instructor_notes}</p></div> : null}
-        {l.start_km != null ? <p><span className="text-muted-foreground">{t("lesson.km")}:</span> {l.start_km} → {l.end_km}</p> : null}
+        {l.start_km != null ? <p><span className="text-muted-foreground">{t("lesson.km")}:</span> {t("lesson.km.range", { a: l.start_km, b: l.end_km ?? "–" })}</p> : null}
         {l.ratings?.length ? (
           <ul className="space-y-1">
             {l.ratings.map((r) => <li key={r.skill_id} className="flex items-center justify-between gap-2"><span>{skillName(r.skill_id)}</span><RatingDots value={r.rating} /></li>)}
@@ -195,21 +198,21 @@ function CompletedView({ lesson: l }: { lesson: Lesson }) {
         {l.cancel_reason ? <p><span className="text-muted-foreground">{t("common.reason")}:</span> {l.cancel_reason}</p> : null}
       </section>
       {l.status === "completed" ? (
-        <section className="grid content-start gap-3 rounded-xl border bg-card p-4">
-          <h2 className="font-semibold">{t("complete.corrections")}</h2>
+        <section className="grid content-start gap-3 panel p-5">
+          <h2 className="card-title">{t("complete.corrections")}</h2>
           {l.corrections?.length ? (
             <ul className="divide-y text-sm">
               {l.corrections.map((c, i) => (
                 <li key={i} className="py-2">
                   <p className="font-mono text-xs">{c.field}</p>
-                  <p><span className="text-muted-foreground line-through">{c.old_value ?? "–"}</span> → {c.new_value ?? "–"}</p>
+                  <p>{t("correction.old")}: <span className="text-muted-foreground line-through">{c.old_value ?? "–"}</span> {t("correction.new")}: <b>{c.new_value ?? "–"}</b></p>
                   <p className="text-xs text-muted-foreground">{c.reason} · {dateTime(c.created_at, locale)}</p>
                 </li>
               ))}
             </ul>
           ) : <p className="text-sm text-muted-foreground">{t("common.none")}</p>}
           <form className="grid gap-3 border-t pt-3" onSubmit={(e) => { e.preventDefault(); if (reason.length >= 5) correct.mutate(); }}>
-            <h3 className="text-sm font-medium">{t("complete.correction")}</h3>
+            <h3 className="card-title">{t("complete.correction")}</h3>
             <Field label={t("complete.correction.field")}>
               {(p) => (
                 <NativeSelect {...p} value={field} onChange={(e) => setField(e.target.value)}>

@@ -14,6 +14,7 @@ use App\Models\PriceList;
 use App\Models\Student;
 use App\Models\Vehicle;
 use App\Services\Dunning;
+use App\Services\LessonTrends;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -53,6 +54,28 @@ class ReportController extends Controller
                 'absent_today' => Instructor::whereHas('absences', fn ($q) => $q->whereDate('starts_on', '<=', today())->whereDate('ends_on', '>=', today()))
                     ->get(['id', 'first_name', 'last_name']),
             ],
+        ]]);
+    }
+
+    /**
+     * Charts of the office start page: lessons, lost lessons and exam results over
+     * time, utilisation of the last 28 days. No amounts of money (owner only, see kpis).
+     */
+    public function trends(Request $request, LessonTrends $trends): JsonResponse
+    {
+        $data = $request->validate([
+            'weeks' => ['nullable', 'integer', 'between:4,52'],
+            'branch_id' => ['nullable', 'integer'],
+            'instructor_id' => ['nullable', 'integer'],
+        ]);
+        $filter = [(int) ($data['branch_id'] ?? 0) ?: null, (int) ($data['instructor_id'] ?? 0) ?: null];
+        $weeks = (int) ($data['weeks'] ?? 12);
+
+        return response()->json(['data' => [
+            'weeks' => $trends->weekly($weeks, ...$filter),
+            // All instructors of the branch, so the chosen one can be compared.
+            'instructors' => $trends->utilization($filter[0]),
+            'exams' => $trends->exams($weeks, ...$filter),
         ]]);
     }
 

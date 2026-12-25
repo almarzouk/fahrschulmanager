@@ -7,18 +7,18 @@ import { useI18n } from "@/lib/i18n";
 import type { MessageKey } from "@/lib/messages/de";
 
 const tones = {
-  green: "bg-success/10 text-green-900 ring-success/25",
-  amber: "bg-warning/10 text-amber-900 ring-warning/30",
-  red: "bg-destructive/10 text-red-900 ring-destructive/25",
-  blue: "bg-primary/10 text-teal-900 ring-primary/25",
-  gray: "bg-muted text-muted-foreground ring-border",
+  green: "bg-[#d9eee2] text-[#12492d]",
+  amber: "bg-[#ffe999] text-[#4a3500]",
+  red: "bg-[#fbdcdc] text-[#8a0d14]",
+  blue: "bg-[#dbe8f6] text-[#0a3f7f]",
+  gray: "bg-secondary text-[#3f4851]",
 } as const;
 
 export type Tone = keyof typeof tones;
 
 export function Pill({ tone = "gray", children, className }: { tone?: Tone; children: React.ReactNode; className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset whitespace-nowrap", tones[tone], className)}>
+    <span className={cn("inline-flex items-center gap-1 rounded-[4px] px-2 py-0.5 text-xs font-bold whitespace-nowrap", tones[tone], className)}>
       {children}
     </span>
   );
@@ -64,30 +64,12 @@ export function Pagination({ page, last, onPage, total }: { page: number; last: 
   );
 }
 
-export function StatCard({ label, value, sub, href, tone }: { label: string; value: React.ReactNode; sub?: React.ReactNode; href?: string; tone?: Tone }) {
-  const body = (
-    <>
-      <p className="text-sm text-muted-foreground">{label}</p>
-      <p className={cn("mt-1 text-2xl font-semibold tabular-nums", tone === "red" && "text-destructive", tone === "amber" && "text-warning")}>{value}</p>
-      {sub ? <p className="mt-1 text-xs text-muted-foreground">{sub}</p> : null}
-    </>
-  );
-  const cls = "rounded-xl border bg-card p-4 shadow-xs";
-  return href ? (
-    <a href={href} className={cn(cls, "block transition-colors hover:border-primary/40 hover:bg-accent/40")}>
-      {body}
-    </a>
-  ) : (
-    <div className={cls}>{body}</div>
-  );
-}
-
 export function DemoBanner() {
   const { t } = useI18n();
   if (process.env.NEXT_PUBLIC_DEMO_MODE !== "true") return null;
   return (
-    <div role="note" className="bg-amber-100 px-4 py-1.5 text-center text-xs font-medium text-amber-950 sm:text-sm">
-      {t("demo.banner")}
+    <div role="note" className="bg-secondary px-4 py-1 text-center text-xs font-semibold text-foreground">
+      <span>{t("demo.banner")}</span> <span className="max-sm:hidden">{t("demo.banner.more")}</span>
     </div>
   );
 }
@@ -95,14 +77,14 @@ export function DemoBanner() {
 export function LanguageSwitch({ className }: { className?: string }) {
   const { locale, setLocale, t } = useI18n();
   return (
-    <div role="group" aria-label={t("nav.language")} className={cn("inline-flex rounded-lg border p-0.5 text-xs", className)}>
+    <div role="group" aria-label={t("nav.language")} className={cn("inline-flex gap-0.5 text-sm font-bold", className)}>
       {(["de", "en"] as const).map((l) => (
         <button
           key={l}
           type="button"
           aria-pressed={locale === l}
           onClick={() => setLocale(l)}
-          className={cn("rounded-md px-2 py-1 font-medium uppercase", locale === l ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}
+          className={cn("min-h-9 min-w-9 rounded-md px-1.5 uppercase", locale === l ? "bg-foreground text-white" : "text-foreground hover:bg-foreground/10")}
         >
           {l}
         </button>
@@ -111,14 +93,24 @@ export function LanguageSwitch({ className }: { className?: string }) {
   );
 }
 
-export function Logo({ className }: { className?: string }) {
+/** The priority-road diamond with a road that runs to the horizon. */
+export function Mark({ className }: { className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-2 font-semibold", className)}>
-      <svg viewBox="0 0 32 32" className="size-7" aria-hidden>
-        <rect width="32" height="32" rx="8" className="fill-primary" />
-        <path d="M9 22 L16 8 L23 22 M12 17 H20" stroke="white" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-      <span>FahrschulManager</span>
+    <svg viewBox="0 0 48 48" className={className} aria-hidden>
+      <rect x="8.3" y="8.3" width="31.4" height="31.4" rx="5" transform="rotate(45 24 24)" fill="#1b1f24" />
+      <rect x="10.2" y="10.2" width="27.6" height="27.6" rx="3.6" transform="rotate(45 24 24)" fill="#fff" />
+      <rect x="13.9" y="13.9" width="20.2" height="20.2" rx="2.2" transform="rotate(45 24 24)" fill="#fc0" />
+      <path d="M18.2 32.4 22.4 15.6Q24 14 25.6 15.6L29.8 32.4 24 38.1Z" fill="#1b1f24" />
+      <path d="M24 17.4v2.2M24 22v3M24 28v4.4" stroke="#fff" strokeWidth="1.7" />
+    </svg>
+  );
+}
+
+export function Logo({ className, compact }: { className?: string; compact?: boolean }) {
+  return (
+    <span className={cn("inline-flex items-center gap-2.5 text-[1.375rem] leading-none font-extrabold tracking-tight", className)}>
+      <Mark className="size-11 shrink-0" />
+      <span className={compact ? "sr-only" : undefined}>FahrschulManager</span>
     </span>
   );
 }

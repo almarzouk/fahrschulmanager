@@ -12,6 +12,7 @@ import { InvoiceStatus, Pagination, Pill } from "@/components/app/bits";
 import { NativeSelect } from "@/components/app/form";
 import { LoadingState, PageHeader, QueryView } from "@/components/app/states";
 import { ReasonDialog } from "@/components/domain/lessons";
+import { useUrlState } from "@/components/viz";
 import { api, newIdempotencyKey, pageMeta, type Paginated } from "@/lib/api";
 import { date, euro } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
@@ -20,7 +21,7 @@ import type { Invoice } from "@/lib/types";
 
 export default function InvoicesPage() {
   const { t, locale } = useI18n();
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useUrlState<string>("status", "", ["", "open", "overdue", "paid", "cancelled"]);
   const [q, setQ] = useState("");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -51,7 +52,7 @@ export default function InvoicesPage() {
           const m = pageMeta(d);
           return (
             <>
-              <div className="overflow-x-auto rounded-xl border bg-card">
+              <div className="overflow-x-auto panel">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -69,7 +70,7 @@ export default function InvoicesPage() {
                     {d.data.map((inv) => (
                       <TableRow key={inv.id}>
                         <TableCell>
-                          <button type="button" className="font-medium text-primary hover:underline" onClick={() => setShow(inv.id)}>{inv.number}</button>
+                          <button type="button" className="font-medium text-link hover:underline" onClick={() => setShow(inv.id)}>{inv.number}</button>
                           {inv.kind === "cancellation" ? <Pill className="ml-2">{t("invoices.kind.cancellation")}</Pill> : null}
                         </TableCell>
                         <TableCell>{inv.student ? <Link className="hover:underline" href={`/schueler/${inv.student.id}`}>{inv.student.name}</Link> : "–"}</TableCell>
@@ -82,7 +83,7 @@ export default function InvoicesPage() {
                           {inv.dunning_level ? <span className="ml-1 text-xs text-muted-foreground">{t("invoices.dunning_level", { n: inv.dunning_level })}</span> : null}
                         </TableCell>
                         <TableCell className="text-right whitespace-nowrap">
-                          <a href={`/api/v1/invoices/${inv.id}/pdf`} target="_blank" rel="noopener" className="mr-2 inline-flex items-center gap-1 text-sm text-primary hover:underline">
+                          <a href={`/api/v1/invoices/${inv.id}/pdf`} target="_blank" rel="noopener" className="mr-2 inline-flex items-center gap-1 text-sm text-link hover:underline">
                             <FileDown className="size-4" aria-hidden /> PDF<span className="sr-only"> {inv.number}</span>
                           </a>
                           {inv.kind === "invoice" && inv.status !== "cancelled" ? (

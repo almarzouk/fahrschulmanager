@@ -7,19 +7,22 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { CheckCircle2, Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Field, NativeSelect } from "@/components/app/form";
 import { ErrorState, LoadingState } from "@/components/app/states";
+import { LearnerCar } from "@/components/road/vehicles";
 import { api } from "@/lib/api";
 import { applyServerErrors } from "@/lib/form-errors";
+import { euro } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 
 interface SchoolInfo {
   name: string;
   branches: { id: number; name: string }[];
   license_classes: { id: number; code: string; name_de: string; name_en: string; min_age: number }[];
+  price_lists: { license_class: string; items: { key: string; label_de: string; label_en: string; amount_cents: number }[] }[];
 }
 
 function ageOf(birth: string): number {
@@ -83,22 +86,25 @@ export default function EnrollPage() {
 
   if (done) {
     return (
-      <div className="mx-auto max-w-xl px-4 py-16 text-center" role="status">
-        <CheckCircle2 className="mx-auto size-12 text-success" aria-hidden />
-        <h1 className="mt-4 text-2xl font-semibold">{t("enroll.done.title")}</h1>
-        <p className="mt-2 text-muted-foreground">{t("enroll.done.text")}</p>
-        <Link href="/" className="mt-6 inline-block text-primary underline">
-          {t("common.back")}
-        </Link>
+      <div className="login-page flex flex-1 flex-col overflow-x-clip" role="status">
+        <div className="mx-auto w-full max-w-[60rem] flex-1 px-4 py-16 sm:px-6">
+          <CheckCircle2 className="size-14 text-success" aria-hidden />
+          <h1 className="landing-title mt-4">{t("enroll.done.title")}</h1>
+          <p className="mt-4 text-lg">{t("enroll.done.text")}</p>
+          <Link href="/" className={buttonVariants({ size: "lg", className: "mt-8" })}>
+            {t("common.back")}
+          </Link>
+        </div>
+        <div className="login-road" aria-hidden><LearnerCar color="#1566c0" /></div>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      <h1 className="text-3xl font-semibold">{t("enroll.title")}</h1>
-      <p className="mt-1 text-muted-foreground">
-        {school.data?.name} · {t("enroll.subtitle")}
+    <div className="mx-auto w-full max-w-[90rem] px-4 py-10 sm:px-6">
+      <h1 className="landing-title">{t("enroll.title")}</h1>
+      <p className="mt-3 text-lg">
+        {school.data?.name}. {t("enroll.subtitle")}
       </p>
       <div className="mt-8">
         {school.isPending ? (
@@ -106,7 +112,8 @@ export default function EnrollPage() {
         ) : school.isError ? (
           <ErrorState error={school.error} onRetry={() => school.refetch()} />
         ) : (
-          <form className="grid gap-5 rounded-2xl border bg-card p-6 sm:grid-cols-2" noValidate onSubmit={form.handleSubmit(submit)}>
+          <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+          <form className="panel relative grid gap-5 p-5 sm:grid-cols-2 sm:p-8" noValidate onSubmit={form.handleSubmit(submit)}>
             <Field label={t("enroll.class")} error={err("license_class_id")}>
               {(p) => (
                 <NativeSelect className="h-10" {...p} {...form.register("license_class_id")}>
@@ -156,9 +163,9 @@ export default function EnrollPage() {
               {(p) => <Input className="h-10" autoComplete="address-level2" {...p} {...form.register("city")} />}
             </Field>
             {minor ? (
-              <fieldset className="grid gap-4 rounded-xl border border-amber-300 bg-amber-50/60 p-4 sm:col-span-2 sm:grid-cols-2">
-                <legend className="px-1 text-sm font-medium">{t("enroll.guardian")}</legend>
-                <p className="text-sm text-amber-950 sm:col-span-2">{t("enroll.minor_hint")}</p>
+              <fieldset className="grid gap-4 rounded-lg bg-accent p-5 sm:col-span-2 sm:grid-cols-2">
+                <legend className="float-left text-lg font-extrabold sm:col-span-2">{t("enroll.guardian")}</legend>
+                <p className="text-sm sm:col-span-2">{t("enroll.minor_hint")}</p>
                 <Field label={t("enroll.guardian_name")} error={err("guardian_name")}>
                   {(p) => <Input className="h-10" {...p} {...form.register("guardian_name")} />}
                 </Field>
@@ -182,7 +189,7 @@ export default function EnrollPage() {
                 <input type="checkbox" className="mt-1 size-4 accent-primary" aria-invalid={errors.privacy_accepted ? true : undefined} {...form.register("privacy_accepted")} />
                 <span>
                   {t("enroll.privacy")}{" "}
-                  <Link href="/datenschutz" className="text-primary underline" target="_blank">
+                  <Link href="/datenschutz" className="text-link underline" target="_blank">
                     {t("legal.privacy")}
                   </Link>
                 </span>
@@ -190,14 +197,36 @@ export default function EnrollPage() {
               {errors.privacy_accepted ? <p className="mt-1 text-xs text-destructive">{t("common.required")}</p> : null}
             </div>
             <div className="sm:col-span-2">
-              <Button type="submit" className="h-11 px-6 text-base" disabled={form.formState.isSubmitting}>
+              <Button type="submit" size="lg" className="text-lg max-sm:w-full" disabled={form.formState.isSubmitting}>
                 {form.formState.isSubmitting ? <Loader2 className="animate-spin" aria-hidden /> : null}
                 {t("enroll.submit")}
               </Button>
             </div>
           </form>
+          <Prices list={school.data.price_lists.find((l) => l.license_class === school.data.license_classes.find((c) => String(c.id) === form.watch("license_class_id"))?.code)} />
+          </div>
         )}
       </div>
     </div>
+  );
+}
+
+/** Price list of the chosen class, as the school has it in its settings. */
+function Prices({ list }: { list?: SchoolInfo["price_lists"][number] }) {
+  const { t, locale } = useI18n();
+  return (
+    <aside className="board lg:sticky lg:top-6" aria-live="polite">
+      <h2>{list ? t("enroll.price.title", { c: list.license_class }) : t("enroll.price.head")}</h2>
+      {list ? (
+        <dl className="mt-3">
+          {list.items.map((item) => (
+            <div key={item.key} className="flex items-baseline justify-between gap-4 border-t-2 border-foreground/15 py-2 leading-tight first:border-0">
+              <dt className="font-semibold">{locale === "de" ? item.label_de : item.label_en}</dt>
+              <dd className="text-xl font-black whitespace-nowrap">{euro(item.amount_cents, locale)}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : <p className="mt-2">{t("enroll.price.none")}</p>}
+    </aside>
   );
 }

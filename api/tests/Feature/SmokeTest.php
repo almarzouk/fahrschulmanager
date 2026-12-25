@@ -22,7 +22,7 @@ class SmokeTest extends TestCase
         $from = now()->startOfWeek()->toDateString();
         $to = now()->endOfWeek()->toDateString();
         foreach ([
-            '/api/v1/me', '/api/v1/meta', '/api/v1/me/notifications', '/api/v1/me/ical', '/api/v1/dashboard', '/api/v1/enrollments', '/api/v1/enrollments?status=all',
+            '/api/v1/me', '/api/v1/meta', '/api/v1/me/notifications', '/api/v1/me/ical', '/api/v1/dashboard', '/api/v1/dashboard/trends', '/api/v1/enrollments', '/api/v1/enrollments?status=all',
             '/api/v1/students', '/api/v1/students?q=a&status=active&sort=-number', "/api/v1/students/{$s->id}", "/api/v1/students/{$s->id}/progress",
             "/api/v1/students/{$s->id}/lessons", "/api/v1/students/{$s->id}/account", "/api/v1/students/{$s->id}/messages", "/api/v1/students/{$s->id}/exam-readiness",
             "/api/v1/calendar?from={$from}&to={$to}", '/api/v1/instructors', "/api/v1/instructors/{$i->id}", "/api/v1/instructors/{$i->id}/slots?from={$from}&to={$to}",
@@ -41,7 +41,7 @@ class SmokeTest extends TestCase
     public function test_instructor_and_student_read_endpoints(): void
     {
         $this->as('ida@alpha.test');
-        foreach (['/api/v1/instructor/day', '/api/v1/instructor/students', '/api/v1/instructor/me'] as $url) {
+        foreach (['/api/v1/instructor/day', '/api/v1/instructor/week', '/api/v1/instructor/trends', '/api/v1/instructor/students', '/api/v1/instructor/me'] as $url) {
             $this->getJson($url)->assertOk();
         }
         $student = $this->student();

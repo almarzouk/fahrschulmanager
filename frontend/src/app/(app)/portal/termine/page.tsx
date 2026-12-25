@@ -21,13 +21,13 @@ export default function MyLessonsPage() {
           const past = all.filter((l) => new Date(l.starts_at).getTime() <= now);
           const inv = [["portal-lessons"], ["portal-overview"], ["portal-slots"]];
           return (
-            <div className="grid gap-6">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
               <section>
-                <h2 className="mb-2 font-semibold">{t("portal.lessons.upcoming")}</h2>
+                <h2 className="mb-2 card-title">{t("portal.lessons.upcoming")}</h2>
                 {upcoming.length ? <LessonTable lessons={upcoming} cancelPath={(l) => `/portal/bookings/${l.id}/cancel`} invalidate={inv} /> : <p className="text-sm text-muted-foreground">{t("portal.no_next")}</p>}
               </section>
               <section>
-                <h2 className="mb-2 font-semibold">{t("portal.lessons.past")}</h2>
+                <h2 className="mb-2 card-title">{t("portal.lessons.past")}</h2>
                 {past.length ? <LessonTable lessons={past} /> : <p className="text-sm text-muted-foreground">{t("lesson.empty")}</p>}
               </section>
             </div>

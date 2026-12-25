@@ -1,0 +1,369 @@
+/* Today's road: one lane per instructor. Every lane reads its state from --now (minutes of the day), so scrubbing costs one style change. */
+@layer components {
+  .road {
+    --name: 200px;
+    --car-h: 42px;
+    --strip: 32px;
+    position: relative;
+  }
+  .road-scroll {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+  }
+  .road-body {
+    position: relative;
+    min-width: 1080px;
+  }
+  .road-axis {
+    position: relative;
+    height: 46px;
+    margin-left: var(--name);
+    font-weight: 600;
+    font-size: 0.875rem;
+    color: var(--muted-foreground);
+  }
+  .road-axis > span {
+    position: absolute;
+    bottom: 5px;
+    translate: -50% 0;
+  }
+  .road-axis > span:first-child { translate: 0 0; }
+  .road-axis > span:nth-last-child(1 of span) { translate: -100% 0; }
+  .road-scrub {
+    position: absolute;
+    inset: 0 -32px;
+    width: calc(100% + 64px);
+    height: 40px;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+    z-index: 6;
+    touch-action: pan-y;
+  }
+  .road-scrub::-webkit-slider-thumb { width: 64px; height: 40px; }
+  .road-scrub::-moz-range-thumb { width: 64px; height: 40px; border: 0; }
+
+  /* Now line with the plate of a town sign */
+  .road-now {
+    position: absolute;
+    z-index: 5;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--name) + (100% - var(--name)) * (var(--now) - var(--from)) / (var(--to) - var(--from)));
+    width: 0;
+    pointer-events: none;
+  }
+  .road-now::after {
+    content: "";
+    position: absolute;
+    top: 30px;
+    bottom: 0;
+    left: -1.25px;
+    width: 2.5px;
+    background: var(--foreground);
+  }
+  .road-now b {
+    position: absolute;
+    top: 0;
+    left: 0;
+    translate: -50% 0;
+    display: grid;
+    place-items: center;
+    min-width: 64px;
+    height: 32px;
+    padding: 0 9px;
+    background: var(--sign);
+    border: 2.5px solid var(--foreground);
+    border-radius: 6px;
+    font-size: 1.125rem;
+    line-height: 1;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .road-now[data-edge="end"] b { translate: calc(-100% + 2px) 0; }
+  .road-now[data-edge="start"] b { translate: -2px 0; }
+  .road-scrub:focus-visible ~ .road-now b,
+  .road:has(.road-scrub:focus-visible) .road-now b { outline: 3px solid var(--ring); outline-offset: 2px; }
+
+  .road-lanes { position: relative; }
+  .road-lane {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    height: calc(var(--car-h) + var(--strip) + 4px);
+  }
+  /* the post the signs hang on */
+  .road-post {
+    position: sticky;
+    left: 0;
+    z-index: 7;
+    flex: none;
+    width: var(--name);
+    height: 100%;
+    display: flex;
+    align-items: flex-end;
+    background: linear-gradient(90deg, var(--card) calc(100% - 14px), transparent);
+  }
+  .road-post::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 24px;
+    width: 9px;
+    background: linear-gradient(90deg, #98a3ad, #d5dbe0 45%, #8b96a0);
+  }
+  .road-lane:first-child .road-post::before { top: 22px; border-radius: 3px 3px 0 0; }
+  .road-sign {
+    position: relative;
+    width: calc(100% - 12px);
+    min-height: 44px;
+    margin-bottom: 9px;
+    text-align: start;
+    font-size: 1.0625rem;
+    line-height: 1.05;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .road-sign > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .road-sign:has(small) { padding-top: 3px; }
+  .road-sign small { display: block; font-size: 0.8125rem; font-weight: 600; }
+  .road-sign b { font-size: 1.1875rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+  button.road-sign:hover, a.road-sign:hover, .road-sign[aria-pressed="true"] { border-image-source: var(--plate-white); }
+
+  .road-track { position: relative; flex: 1; height: 100%; min-width: 0; }
+  .road-strip {
+    position: absolute;
+    inset: auto 0 0 -14px;
+    height: calc(var(--strip) + 6px);
+    background: var(--road);
+    border-block: 2.5px solid var(--kerb);
+  }
+  .road-lane + .road-lane .road-strip { border-top-color: var(--kerb); }
+
+  .road-lesson {
+    position: absolute;
+    bottom: 6px;
+    height: calc(var(--strip) - 6px);
+    left: calc(100% * (var(--s) - var(--from)) / (var(--to) - var(--from)) + 2px);
+    width: calc(100% * (var(--e) - var(--s)) / (var(--to) - var(--from)) - 4px);
+    border-radius: 3px;
+    background: #fff;
+    /* above the now line: the painted part already shows how far the lesson is */
+    z-index: 6;
+    text-align: start;
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: calc(var(--strip) - 6px);
+    white-space: nowrap;
+    color: var(--foreground);
+  }
+  .road-lesson span { position: absolute; inset: 0; padding: 0 6px; overflow: hidden; text-overflow: ellipsis; border-radius: inherit; }
+  /* the same dash painted in the colour of its type, uncovered up to the now line */
+  .road-lesson .road-paint::before { content: attr(data-name); }
+  .road-lesson .road-paint {
+    background: var(--paint);
+    color: var(--on);
+    clip-path: inset(0 calc(100% - 100% * clamp(0, (var(--now) - var(--s)) / (var(--e) - var(--s)), 1)) 0 0);
+  }
+  .road-lesson:hover { box-shadow: 0 0 0 2.5px var(--foreground); }
+  .road-lesson:focus-visible { outline-offset: 1px; }
+  .road-lesson[data-off="true"] { background: #f4f6f8; }
+  .road-lesson[data-off="true"] span { visibility: hidden; }
+
+  .road-type {
+    position: absolute;
+    bottom: calc(var(--strip) + 4px);
+    left: calc(100% * (var(--s) - var(--from)) / (var(--to) - var(--from)) + 6px);
+    width: 20px;
+    pointer-events: none;
+    /* hidden while the car stands in front of it, which is about 80 minutes long */
+    --car: clamp(var(--a, 0), var(--now), var(--b, 0));
+    opacity: calc(max(clamp(0, var(--s) - var(--car), 1), clamp(0, var(--car) - var(--s) - var(--car-minutes, 80), 1)));
+    transition: opacity 0.15s;
+  }
+  .road-type::after { content: ""; position: absolute; left: 9px; top: 19px; width: 2px; height: 9px; background: #8b96a0; }
+  .road-type svg { display: block; width: 20px; height: 20px; }
+
+  .road-car {
+    position: absolute;
+    z-index: 6;
+    bottom: calc(var(--strip) - 1px);
+    left: calc(100% * (clamp(var(--a), var(--now), var(--b)) - var(--from)) / (var(--to) - var(--from)));
+    translate: -100% 0;
+    height: calc(var(--car-h) + 3px);
+    pointer-events: none;
+    --turn: calc(clamp(var(--a), var(--now), var(--b)) * 22deg);
+  }
+  .road-car svg { display: block; height: 100%; width: auto; overflow: visible; }
+  .wheel { transform: rotate(var(--turn, 0deg)); }
+
+  /* Theory evening: rows of seats that fill up */
+  .road-theory {
+    position: absolute;
+    bottom: 4px;
+    left: calc(100% * (var(--s) - var(--from)) / (var(--to) - var(--from)) + 2px);
+    width: calc(100% * (var(--e) - var(--s)) / (var(--to) - var(--from)) - 4px);
+    min-width: 100px;
+    height: calc(100% - 8px);
+    padding: 5px 7px 0;
+    border-radius: 5px;
+    background: #fff;
+    box-shadow: inset 0 0 0 2px var(--foreground);
+    text-align: start;
+    z-index: 2;
+    display: grid;
+    align-content: space-between;
+  }
+  .road-theory:hover { background: var(--accent); }
+  .road-theory p { font-size: 0.875rem; font-weight: 700; line-height: 1.7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .seats { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px 2px; }
+  .seats i { height: 11px; border-radius: 3px 3px 1px 1px; background: var(--road); box-shadow: inset 0 -3px 0 var(--kerb); }
+  .seats i[data-on] { background: var(--foreground); box-shadow: inset 0 -3px 0 #535c66; }
+
+  /* Absence: the lane is closed */
+  .barrier {
+    display: block;
+    height: 14px;
+    border-radius: 2px;
+    background: repeating-linear-gradient(-58deg, var(--destructive) 0 13px, #fff 13px 26px);
+    box-shadow: inset 0 0 0 1.5px var(--destructive);
+  }
+  .road-closed { position: absolute; inset: auto 0 0; height: 100%; }
+  .road-closed .barrier { position: absolute; bottom: 24px; width: 118px; }
+  .road-closed .barrier::before, .road-closed .barrier::after { content: ""; position: absolute; top: 14px; width: 3px; height: 14px; background: #6b7885; }
+  .road-closed .barrier::before { left: 14px; }
+  .road-closed .barrier::after { right: 14px; }
+  .road-closed { display: flex; align-items: flex-end; }
+  .road-closed p { position: sticky; z-index: 1; left: calc(var(--name) + 10px); margin: 0 0 6px 150px; height: 28px; display: flex; align-items: center; gap: 8px; white-space: nowrap; padding: 0 10px; background: #fff; border-radius: 3px; font-weight: 700; font-size: 0.9375rem; }
+  .road-empty { position: absolute; bottom: 9px; left: 12px; font-size: 0.9375rem; font-weight: 600; color: #3f4851; }
+
+  .road-tip {
+    position: absolute;
+    z-index: 20;
+    pointer-events: none;
+    width: max-content;
+    max-width: 270px;
+    translate: -50% calc(-100% - 12px);
+    background: var(--foreground);
+    color: #fff;
+    border-radius: 8px;
+    padding: 12px 14px;
+    line-height: 1.35;
+    font-size: 0.9375rem;
+  }
+  .road-tip::after { content: ""; position: absolute; left: 50%; top: 100%; translate: -50% -1px; border: 8px solid transparent; border-top-color: var(--foreground); border-bottom-width: 0; }
+  .road-tip b { display: block; font-size: 1.125rem; font-weight: 800; }
+
+  .road-lesson[data-lost] { background: repeating-linear-gradient(-58deg, #fff 0 6px, #f3d5d5 6px 9px); text-decoration: line-through; }
+  .road-lesson[data-lost] .road-paint { display: none; }
+
+  .road-short { display: none; }
+
+  /* Lanes are days: narrower signs, the whole week fits beside the list */
+  .road[data-days] { --name: 152px; --car-minutes: 130; }
+  .road[data-days] .road-body { min-width: 860px; }
+  .road[data-days] .road-lesson span { padding: 0 4px; }
+  .road[data-days] .road-theory { min-width: 0; padding-inline: 5px; }
+  .road[data-days] .road-theory .seats { gap: 3px 1px; }
+
+  /* The panel around the road */
+  .road-panel { padding: 24px 24px 20px; }
+  .road-panel > header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 24px; margin-bottom: 14px; }
+  .road-panel h2 { font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2rem); font-weight: 900; line-height: 1.05; margin-bottom: 4px; }
+  .road-panel .road { margin-top: 18px; }
+
+  .type-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 12px 0 7px; border-radius: 6px; font-weight: 600; box-shadow: inset 0 0 0 1px var(--border); transition: background-color 0.15s; }
+  .type-chip b { font-weight: 800; }
+  .type-chip:hover { background: var(--muted); }
+  .type-chip-lg { min-height: 54px; gap: 11px; padding: 0 16px 0 9px; background: #fff; font-weight: 700; }
+  .type-chip-lg small { display: block; font-size: 0.875rem; font-weight: 600; }
+  .time-plate { min-width: 76px; min-height: 44px; padding: 0 14px; background: #fff; border: 2px solid var(--foreground); border-radius: 6px; font-size: 1.1875rem; font-weight: 800; font-variant-numeric: tabular-nums; transition: background-color 0.15s; }
+  .time-plate:hover { background: var(--sign); }
+  .type-chip[aria-pressed="true"] { background: var(--foreground); color: #fff; box-shadow: none; }
+
+  @media (width < 1024px) {
+    .road-panel { padding: 18px 16px 14px; }
+    .road { --name: 126px; --car-h: 38px; }
+    .road-long { display: none; }
+    .road-short { display: inline; }
+    .road-body { min-width: 1240px; }
+    .road-sign { font-size: 0.9375rem; min-height: 40px; width: calc(100% - 6px); }
+    .road-sign small { display: none; }
+    .road-post { background: linear-gradient(90deg, var(--card) calc(100% - 8px), transparent); }
+    .road-post::before { left: 14px; }
+  }
+  .type-signs { display: flex; flex-wrap: wrap; gap: 6px; }
+  /* Phones: the signs of the lesson types stand in one row that can be pushed aside */
+  @media (width < 640px) {
+    .type-signs { flex-wrap: nowrap; overflow-x: auto; min-width: 0; max-width: 100vw; margin-inline: -16px; padding: 3px 16px; scrollbar-width: none; }
+    .type-signs > * { flex: none; }
+  }
+}
+
+/* Vertical road beside a list: stops of a day, stations on a phone */
+@layer components {
+  .rail { position: relative; flex: none; width: 44px; background: var(--road); border-inline: 2.5px solid var(--kerb); }
+  .rail::after { content: ""; position: absolute; inset: 0; left: 50%; width: 3px; translate: -50% 0; background: repeating-linear-gradient(#fff 0 12px, transparent 12px 24px); }
+  .rail i { position: absolute; inset: 0 0 auto; height: calc(var(--fill) * 100%); background: var(--sign); transition: height 0.8s cubic-bezier(0.3, 0.7, 0.2, 1); }
+  .rail svg { position: absolute; z-index: 2; left: 50%; top: clamp(58px, var(--fill) * 100%, 100%); translate: -50% -100%; width: 30px; height: auto; transition: top 0.8s cubic-bezier(0.3, 0.7, 0.2, 1); }
+  .stops > li { display: flex; gap: 16px; }
+  .stops > li > :last-child { flex: 1; min-width: 0; padding: 12px 0; }
+  .stops > li + li > :last-child { border-top: 1px solid var(--border); }
+  .stops > li:first-child .rail { border-radius: 8px 8px 0 0; overflow: clip; overflow-clip-margin: 20px; }
+  .stops > li:last-child .rail { border-radius: 0 0 8px 8px; }
+
+  /* The route to the driving test */
+  .route { position: relative; }
+  .route > svg { display: block; overflow: visible; }
+  .route-road { fill: none; stroke: var(--road); stroke-width: 42; }
+  .route-kerb { fill: none; stroke: var(--kerb); stroke-width: 47; }
+  .route-paint { fill: none; stroke: var(--sign); stroke-width: 42; transition: d 0.9s cubic-bezier(0.3, 0.7, 0.2, 1); }
+  .route-dash { fill: none; stroke: #fff; stroke-width: 3.5; stroke-dasharray: 20 16; }
+  .route-car { position: absolute; left: 0; top: 0; width: 104px; margin: -62px 0 0 -98px; transform-origin: 98px 62px; transition: transform 0.9s cubic-bezier(0.3, 0.7, 0.2, 1); pointer-events: none; z-index: 3; }
+  .route-car svg { display: block; width: 100%; height: auto; }
+  .station { position: absolute; translate: -50% 0; display: grid; justify-items: center; width: 118px; text-align: center; line-height: 1.1; }
+  .station::after { content: ""; width: 7px; height: var(--post, 62px); background: linear-gradient(90deg, #98a3ad, #d5dbe0 45%, #8b96a0); }
+  .station-plate { background: #fff; border: 2px solid var(--foreground); border-radius: 6px; padding: 4px 9px 5px; font-weight: 800; font-size: 1.0625rem; white-space: nowrap; }
+  .station-plate small { display: block; font-size: 0.875rem; font-weight: 600; }
+  .station .station-sign { margin-bottom: 4px; }
+  .station:hover .station-plate, .station[aria-pressed="true"] .station-plate { background: var(--foreground); color: #fff; }
+  .station-sign { display: block; width: 62px; height: 62px; position: relative; }
+  .station-sign.exam-sign { width: 38px; height: 38px; margin-block: -5px; }
+  .exam-sign .tick { display: none; }
+  .station-sign svg { display: block; width: 100%; height: 100%; }
+  .station-sign .tick { position: absolute; right: -9px; top: -7px; width: 25px; height: 25px; }
+
+  /* Small things from the roadside used on lists and cards */
+  .class-plate { display: inline-grid; place-items: center; min-width: 2.35em; height: 1.75em; padding: 0 0.35em 0.02em; background: #fff; color: var(--foreground); border: 2px solid var(--foreground); border-radius: 0.28em; font-weight: 900; line-height: 1; letter-spacing: -0.01em; white-space: nowrap; }
+  .seats-lg { gap: 5px 4px; max-width: 300px; }
+  .seats-lg i { height: 16px; border-radius: 4px 4px 2px 2px; box-shadow: inset 0 -5px 0 var(--kerb); }
+  .seats-lg i[data-on] { box-shadow: inset 0 -5px 0 #535c66; }
+  .hours-lane { position: relative; display: block; height: 26px; background: var(--road); border-block: 2.5px solid var(--kerb); }
+  .hours-lane i { position: absolute; inset-block: 0; left: calc(var(--s) * 1%); width: calc(var(--w) * 1%); background: var(--sign); }
+  .car-lane { position: relative; display: block; height: 66px; overflow: hidden; background: linear-gradient(transparent 38px, var(--kerb) 0 40.5px, var(--road) 0); }
+  .car-lane::after { content: ""; position: absolute; inset: auto 0 11px; height: 3px; background: repeating-linear-gradient(90deg, #fff 0 22px, transparent 22px 40px); }
+  .car-lane svg { position: absolute; z-index: 1; left: 20px; bottom: 19px; width: 100px; height: auto; transition: translate 1.1s cubic-bezier(0.45, 0.05, 0.2, 1); }
+  .car-lane .wheel { transition: transform 1.1s cubic-bezier(0.45, 0.05, 0.2, 1); }
+  .drives:hover .car-lane svg, .drives:focus-visible .car-lane svg { translate: 130px 0; }
+  .drives:hover .car-lane .wheel, .drives:focus-visible .car-lane .wheel { --turn: 1240deg; }
+  .topic-plate { display: grid; place-items: center; width: 54px; height: 54px; flex: none; background: var(--sign); color: var(--foreground); border: 2.5px solid var(--foreground); outline: 2.5px solid var(--sign); outline-offset: -1px; border-radius: 9px; font-size: 1.625rem; font-weight: 900; line-height: 1; letter-spacing: -0.02em; }
+  .topic-plate[data-open] { background: #fff; outline-color: #fff; color: var(--muted-foreground); border-color: var(--kerb); }
+
+  .pips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .pips i { width: 34px; height: 13px; border-radius: 2px; background: var(--road); }
+  .pips-sm { display: flex; gap: 4px; }
+  .pips-sm i { width: auto; flex: 1 1 14px; max-width: 34px; height: 11px; }
+  .pips i[data-on="done"] { background: var(--sign); box-shadow: inset 0 0 0 2px var(--foreground); }
+  .pips i[data-on="booked"] { background: repeating-linear-gradient(-58deg, var(--sign) 0 5px, #fff 5px 10px); box-shadow: inset 0 0 0 2px var(--foreground); }
+}
+
+select.select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.500 6 6.500 11 1.500' fill='none' stroke='%231b1f24' stroke-width='2'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+}
+select.select[size]:not([size="1"]), select.select[multiple] { background-image: none; padding-right: 12px; }

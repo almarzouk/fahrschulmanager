@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { FileDown, FileText } from "lucide-react";
 import { Pill } from "@/components/app/bits";
 import { PageHeader, QueryView } from "@/components/app/states";
+import { buttonVariants } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { useMe } from "@/lib/auth";
 import { date } from "@/lib/format";
@@ -23,32 +24,32 @@ export default function PortalDocumentsPage() {
   const me = useMe();
   const q = useQuery({ queryKey: ["portal-docs"], queryFn: async () => (await api<{ data: Docs }>("/portal/documents")).data });
   const sid = me.data?.student_id;
-  const link = "inline-flex items-center gap-2 rounded-lg border bg-card px-3 py-2 text-sm font-medium hover:bg-muted";
+  const link = buttonVariants({ variant: "outline" });
   return (
     <>
       <PageHeader title={t("nav.documents")} />
       <QueryView query={q}>
         {(d) => (
           <div className="grid gap-4 lg:grid-cols-2">
-            <section className="rounded-xl border bg-card p-4">
-              <h2 className="mb-3 font-semibold">{t("student.tab.documents")}</h2>
-              <ul className="divide-y text-sm">
+            <section className="panel p-5">
+              <h2 className="mb-3 card-title">{t("student.tab.documents")}</h2>
+              <ul className="divide-y">
                 {d.documents.map((doc) => (
-                  <li key={doc.type} className="flex items-center justify-between gap-2 py-2">
+                  <li key={doc.type} className="flex items-center justify-between gap-2 py-3 text-lg font-semibold">
                     <span>{t(`doc.${doc.type}` as MessageKey)}</span>
                     <Pill tone={doc.status === "verified" ? "green" : doc.status === "received" ? "blue" : "red"}>{t(`doc.status.${doc.status}` as MessageKey)}</Pill>
                   </li>
                 ))}
               </ul>
             </section>
-            <section className="grid content-start gap-3 rounded-xl border bg-card p-4 text-sm">
-              <h2 className="font-semibold">{t("student.authority")}</h2>
+            <section className="panel grid content-start gap-2 p-5 sm:p-6">
+              <h2 className="card-title">{t("student.authority")}</h2>
               <p>
                 {t(`student.authority.${d.authority_application?.status ?? "not_submitted"}` as MessageKey)}
-                {d.authority_application?.approved_on ? ` · ${date(d.authority_application.approved_on, locale)}` : ""}
+                {d.authority_application?.approved_on ? `, ${date(d.authority_application.approved_on, locale)}` : ""}
               </p>
-              <h2 className="mt-2 font-semibold">{t("student.contract")}</h2>
-              <p>{d.contract ? `${d.contract.number} · ${t(`student.contract.status.${d.contract.status}` as MessageKey)}` : "–"}</p>
+              <h2 className="card-title mt-5">{t("student.contract")}</h2>
+              <p>{d.contract ? `${d.contract.number}, ${t(`student.contract.status.${d.contract.status}` as MessageKey)}` : "–"}</p>
               {d.guardian ? <p>{t("student.guardian")}: {d.guardian.name} · {d.guardian.consent_given_at ? t("student.guardian.consent") : t("student.guardian.no_consent")}</p> : null}
             </section>
             {sid ? (

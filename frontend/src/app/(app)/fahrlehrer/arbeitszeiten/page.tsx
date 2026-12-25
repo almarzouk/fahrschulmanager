@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { PageHeader, QueryView } from "@/components/app/states";
 import { AvailabilityTable } from "@/components/domain/availability";
 import { api } from "@/lib/api";
-import { date , hours } from "@/lib/format";
+import { date, hours } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import type { MessageKey } from "@/lib/messages/de";
 import type { Instructor } from "@/lib/types";
@@ -17,16 +17,16 @@ export default function MyHoursPage() {
       <PageHeader title={t("hours.title")} />
       <QueryView query={q}>
         {(i) => (
-          <div className="grid gap-4 lg:grid-cols-2">
-            <section className="rounded-xl border bg-card p-4">
-              <h2 className="mb-1 font-semibold">{t("instructors.availability")}</h2>
-              <p className="mb-3 text-sm text-muted-foreground">{t("instructors.daily_max")}: {hours(i.daily_max_minutes, locale)} h · {i.branch?.name}</p>
+          <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+            <section className="panel p-5">
+              <h2 className="mb-1 card-title">{t("instructors.availability")}</h2>
+              <p className="mb-3 text-sm text-muted-foreground">{t("instructors.daily_max")}: {hours(i.daily_max_minutes, locale)} h, {i.branch?.name}</p>
               <AvailabilityTable availability={i.availability ?? []} />
             </section>
-            <section className="rounded-xl border bg-card p-4">
-              <h2 className="mb-3 font-semibold">{t("instructors.absences")}</h2>
+            <section className="panel p-5">
+              <h2 className="mb-3 card-title">{t("instructors.absences")}</h2>
               {i.absences?.length ? (
-                <ul className="divide-y text-sm">
+                <ul className="divide-y">
                   {i.absences.map((a) => (
                     <li key={a.id} className="py-2">{date(a.starts_on, locale)} – {date(a.ends_on, locale)} · {t(`instructors.absence.${a.reason}` as MessageKey)}</li>
                   ))}

@@ -26,10 +26,10 @@ export default function MessagesPage() {
   return (
     <>
       <PageHeader title={t("messages.title")} />
-      <div className="grid gap-4 lg:grid-cols-[22rem_1fr]">
-        <div className="rounded-xl border bg-card">
-          <div className="border-b p-3">
-            <button type="button" className="text-sm font-medium text-primary hover:underline" onClick={() => setNewChat((v) => !v)}>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[24rem_minmax(0,1fr)]">
+        <div className="panel">
+          <div className="border-b px-4 py-3">
+            <button type="button" className="link min-h-9" onClick={() => setNewChat((v) => !v)}>
               + {t("common.student")}
             </button>
             {newChat ? (
@@ -47,14 +47,14 @@ export default function MessagesPage() {
                       type="button"
                       onClick={() => setActive(th.student.id)}
                       aria-current={active === th.student.id ? "true" : undefined}
-                      className={cn("w-full px-3 py-2.5 text-left text-sm hover:bg-muted", active === th.student.id && "bg-primary/10")}
+                      className={cn("w-full px-4 py-3 text-left hover:bg-muted", active === th.student.id && "bg-sign hover:bg-sign [&_.text-muted-foreground]:text-foreground")}
                     >
                       <span className="flex items-center justify-between gap-2">
-                        <span className="font-medium">{th.student.name}</span>
-                        {th.unread ? <span className="rounded-full bg-primary px-1.5 text-xs text-primary-foreground">{th.unread}</span> : null}
+                        <span className="text-lg leading-tight font-bold">{th.student.name}</span>
+                        {th.unread ? <span className="grid h-6 min-w-6 place-items-center rounded-[4px] bg-destructive px-1.5 text-sm font-bold text-white">{th.unread}</span> : null}
                       </span>
                       <span className="line-clamp-1 text-muted-foreground">{th.last_message}</span>
-                      <span className="text-[11px] text-muted-foreground">{dateTime(th.last_at, locale)}</span>
+                      <span className="text-xs text-muted-foreground">{dateTime(th.last_at, locale)}</span>
                     </button>
                   </li>
                 ))}
@@ -65,7 +65,7 @@ export default function MessagesPage() {
         {active ? (
           <MessageThread key={active} studentId={active} />
         ) : (
-          <div className="grid min-h-[24rem] place-items-center rounded-xl border border-dashed text-sm text-muted-foreground">{t("messages.choose")}</div>
+          <div className="grid min-h-[24rem] place-items-center max-lg:hidden"><p className="signpost signpost-back min-h-16 !pr-3 !pl-2 text-xl font-extrabold">{t("messages.choose")}</p></div>
         )}
       </div>
     </>

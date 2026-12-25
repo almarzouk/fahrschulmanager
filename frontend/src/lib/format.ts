@@ -57,6 +57,11 @@ export function percent(value: number | null | undefined, locale = "de"): string
   return new Intl.NumberFormat(loc(locale), { maximumFractionDigits: 1 }).format(value) + " %";
 }
 
+/** A count with thousands separators. */
+export function count(value: number, locale = "de"): string {
+  return new Intl.NumberFormat(loc(locale), { useGrouping: "always" }).format(value);
+}
+
 /** Minutes since midnight in Berlin for an ISO timestamp. */
 export function minutesOfDay(value: string): number {
   const [h, m] = time(value).split(":").map(Number);
@@ -66,4 +71,31 @@ export function minutesOfDay(value: string): number {
 /** Minutes as hours with one decimal, e.g. 495 → "8,3". */
 export function hours(minutes: number, locale = "de"): string {
   return new Intl.NumberFormat(loc(locale), { maximumFractionDigits: 1 }).format(minutes / 60);
+}
+
+/** "Mittwoch, 23. Dezember" */
+export function longDay(value: string | Date, locale = "de"): string {
+  const d = typeof value === "string" ? new Date(value.length === 10 ? value + "T12:00:00Z" : value) : value;
+  return new Intl.DateTimeFormat(loc(locale), { weekday: "long", day: "numeric", month: "long", timeZone: TZ }).format(d);
+}
+
+export function monthName(month: string, locale = "de", style: "short" | "long" = "short"): string {
+  return new Intl.DateTimeFormat(loc(locale), { month: style, timeZone: TZ, ...(style === "long" ? { year: "numeric" } : {}) }).format(new Date(`${month}-15T12:00:00Z`));
+}
+
+/** Whole euros for charts and headlines. */
+export function euroRound(cents: number, locale = "de"): string {
+  return new Intl.NumberFormat(loc(locale), { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(cents / 100);
+}
+
+/** A day from the address bar: anything that is not a real calendar day becomes the fallback. */
+export function dayOr(value: string, fallback: string): string {
+  return /^\d{4}-\d\d-\d\d$/.test(value) && isoDay(new Date(value + "T12:00:00")) === value ? value : fallback;
+}
+
+/** ISO date moved by whole days. */
+export function shiftDay(day: string, n: number): string {
+  const d = new Date(day + "T12:00:00Z");
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
 }

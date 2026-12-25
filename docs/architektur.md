@@ -29,11 +29,13 @@ Frontend und API laufen unter derselben Domain. Dadurch funktioniert Sanctum im 
 - Next.js App Router, alle Fachseiten als Client-Komponenten mit TanStack Query; die Rechte prüft die API, das Frontend blendet nur aus.
 - Jede Ansicht hat vier Zustände: laden, leer, Fehler mit „Erneut versuchen“ und „Kein Zugriff“.
 - Formulare mit react-hook-form und zod; Feldfehler der API werden den Feldern zugeordnet.
-- Deutsch und Englisch, Formatierung über `Intl` mit `de-DE` und Europe/Berlin, selbst gehostete Schrift (Geist).
+- Deutsch und Englisch, Formatierung über `Intl` mit `de-DE` und Europe/Berlin, selbst gehostete Schrift (Sofia Sans Semi Condensed).
+- Startseiten je Rolle: Büro und Inhaber sehen den Tag als Straße mit einer Spur je Fahrlehrer, Fahrlehrer ihre Woche, Fahrschüler den Weg zur Prüfung als Stationen (`components/road`). Filter stehen in der Adresse und überstehen das Neuladen.
+- Diagramme sind eigene SVG-Bausteine ohne Bibliothek (`components/viz`): per Tastatur bedienbar, jedes auch „Als Tabelle“. Die Reihen liefern `GET /dashboard/trends`, `/instructor/week` und `/instructor/trends` (nur lesend, gleiche Rechte wie die Nachbarrouten); ein Klick führt zur gefilterten Liste.
 - Barrierefreiheit: native Formularelemente, Skip-Link, sichtbarer Fokus, Kontrast nach WCAG 2.1 AA, axe-Prüfung in den E2E-Tests.
 
 ## Tests
 
 - **PHPUnit** (MySQL): Buchungsregeln und Doppelbuchung, Absage mit und ohne Gebühr, Prüfungsreife, Rechnung, Storno, Zahlungszuordnung, Mahnstufen, Mandanten- und Rollentrennung, Demo-Schreibschutz.
 - **Larastan** Stufe 5, **Pint** für den Stil.
-- **Playwright:** Online-Anmeldung → Annahme im Büro → erster Login im Schülerportal; Buchung durch das Büro → Fahrstunde beim Fahrlehrer; Zugriffstests für alle Rollen und zwischen Fahrschulen; axe auf allen Hauptseiten, Desktop und Mobil.
+- **Playwright:** Online-Anmeldung → Annahme im Büro → erster Login im Schülerportal; Buchung durch das Büro → Fahrstunde beim Fahrlehrer; Zugriffstests für alle Rollen und zwischen Fahrschulen; Startseiten mit Filtern, Tastatur, Zahlenabgleich mit der API und Fehlerzustand; axe auf allen Hauptseiten, Desktop und Mobil.

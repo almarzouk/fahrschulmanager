@@ -48,7 +48,7 @@ export const NativeSelect = forwardRef<HTMLSelectElement, React.ComponentProps<"
     <select
       ref={ref}
       className={cn(
-        "h-8 w-full rounded-lg border border-input bg-background px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive",
+        "select h-10 w-full rounded-lg border border-input bg-card pr-9 pl-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring aria-invalid:border-destructive",
         className,
       )}
       {...props}

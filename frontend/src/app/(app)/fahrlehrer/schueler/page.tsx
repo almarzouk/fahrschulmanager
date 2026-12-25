@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { StudentStatus } from "@/components/app/bits";
 import { PageHeader, QueryView } from "@/components/app/states";
+import { ClassPlate } from "@/components/road/details";
 import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import type { Student } from "@/lib/types";
@@ -16,13 +17,14 @@ export default function MyStudentsPage() {
       <PageHeader title={t("nav.mystudents")} />
       <QueryView query={q} isEmpty={(d) => d.length === 0} emptyText={t("students.empty")}>
         {(list) => (
-          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {list.map((s) => (
               <li key={s.id}>
-                <Link href={`/fahrlehrer/schueler/${s.id}`} className="flex items-center justify-between gap-2 rounded-xl border bg-card p-3 hover:border-primary/40">
-                  <span>
-                    <span className="block font-medium">{s.full_name}</span>
-                    <span className="text-xs text-muted-foreground">{s.number} · {t("common.class")} {s.license_class}</span>
+                <Link href={`/fahrlehrer/schueler/${s.id}`} className="panel flex items-center gap-4 p-4 transition-colors hover:bg-sign [&:hover_.text-muted-foreground]:text-foreground">
+                  <ClassPlate code={s.license_class ?? "–"} className="h-12 min-w-12 text-xl" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-lg leading-tight font-extrabold">{s.full_name}</span>
+                    <span className="text-sm text-muted-foreground">{s.number}</span>
                   </span>
                   <StudentStatus status={s.status} />
                 </Link>

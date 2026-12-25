@@ -79,7 +79,7 @@ function SchoolForm() {
   return (
     <QueryView query={q}>
       {() => v ? (
-        <form className="grid max-w-3xl gap-3 rounded-xl border bg-card p-5 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); m.mutate(); }}>
+        <form className="grid max-w-3xl gap-3 panel p-5 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); m.mutate(); }}>
           {fields.map(([k, label]) => (
             <Field key={k} label={label}>{(p) => <Input {...p} value={v[k] ?? ""} onChange={(e) => setV({ ...v, [k]: e.target.value })} />}</Field>
           ))}
@@ -106,7 +106,7 @@ function RulesForm() {
   return (
     <QueryView query={q}>
       {() => v ? (
-        <form className="grid max-w-3xl gap-3 rounded-xl border bg-card p-5 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); m.mutate(); }}>
+        <form className="grid max-w-3xl gap-3 panel p-5 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); m.mutate(); }}>
           {keys.map((k) =>
             k === "slot_minutes" ? (
               <Field key={k} label={t(`settings.rule.${k}` as MessageKey)}>
@@ -140,10 +140,10 @@ function Prices() {
         <>
           <div className="grid gap-4 lg:grid-cols-2">
             {lists.map((l) => (
-              <section key={l.id} className="rounded-xl border bg-card p-4">
+              <section key={l.id} className="panel p-5">
                 <div className="mb-2 flex items-start justify-between gap-2">
                   <div>
-                    <h3 className="font-semibold">{l.name}</h3>
+                    <h3 className="card-title">{l.name}</h3>
                     <p className="text-xs text-muted-foreground">{t("common.class")} {l.license_class.code} · {t("public.valid_from", { date: date(l.valid_from, locale) })}</p>
                   </div>
                   <Button size="sm" variant="outline" onClick={() => setCopy(l)}><Copy aria-hidden /> {locale === "de" ? "Neue Version" : "New version"}</Button>
@@ -200,7 +200,7 @@ function PriceListDialog({ base, onClose }: { base: PriceList | null; onClose: (
   return (
     <Dialog open={!!base} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
-        <DialogHeader><DialogTitle>{t("settings.prices")} · {base?.license_class.code}</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle>{t("settings.prices")} {base?.license_class.code}</DialogTitle></DialogHeader>
         <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); m.mutate(); }}>
           <Field label={t("common.name")}>{(p) => <Input {...p} value={name} onChange={(e) => setName(e.target.value)} required />}</Field>
           <Field label={t("public.valid_from", { date: "" }).trim()}>{(p) => <Input {...p} type="date" min={isoDay(new Date())} value={validFrom} onChange={(e) => setValidFrom(e.target.value)} required />}</Field>
@@ -242,7 +242,7 @@ function Users() {
       {(users) => (
         <>
           <div className="mb-3"><Button onClick={() => { setCreated(null); setAdding(true); }}><Plus aria-hidden /> {t("settings.users")}</Button></div>
-          <div className="overflow-x-auto rounded-xl border bg-card">
+          <div className="overflow-x-auto panel">
             <Table>
               <TableHeader>
                 <TableRow>

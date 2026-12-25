@@ -5,7 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CalendarPlus, FileDown, FileText, Receipt, ShieldCheck, Trash2, Wallet } from "lucide-react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -18,6 +18,8 @@ import { LessonTable } from "@/components/domain/lessons";
 import { MessageThread } from "@/components/domain/messages";
 import { PaymentDialog } from "@/components/domain/payment-dialog";
 import { ProgressPanel } from "@/components/domain/progress";
+import { ClassPlate } from "@/components/road/details";
+import { StudentRoute } from "@/components/domain/student-route";
 import { api, newIdempotencyKey, type Paginated } from "@/lib/api";
 import { date, euro, isoDay } from "@/lib/format";
 import { toastError } from "@/lib/form-errors";
@@ -91,7 +93,7 @@ export default function StudentDetailPage() {
         title={s.full_name}
         description={
           <span className="flex flex-wrap items-center gap-2">
-            <span className="font-mono">{s.number}</span> · {t("common.class")} {s.license_class} · {s.branch?.name}
+            <ClassPlate code={s.license_class ?? "–"} /> {s.number}, {s.branch?.name}
             <StudentStatus status={s.status} />
             {s.is_minor ? <Pill tone="amber">{t("student.minor")}</Pill> : null}
           </span>
@@ -101,7 +103,7 @@ export default function StudentDetailPage() {
             <Button onClick={() => setBooking(true)} disabled={s.anonymized}>
               <CalendarPlus aria-hidden /> {t("student.book_lesson")}
             </Button>
-            <a className="inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-sm font-medium hover:bg-muted" href={`/api/v1/students/${s.id}/training-record.pdf`} target="_blank" rel="noopener">
+            <a className={buttonVariants({ variant: "outline" })} href={`/api/v1/students/${s.id}/training-record.pdf`} target="_blank" rel="noopener">
               <FileText className="size-4" aria-hidden /> {t("student.training_record")}
             </a>
           </>
@@ -119,36 +121,39 @@ export default function StudentDetailPage() {
           </TabsList>
         </div>
 
-        <TabsContent value="overview" className="mt-4 grid gap-4 lg:grid-cols-2">
-          <section className="rounded-xl border bg-card p-4">
-            <h2 className="mb-3 font-semibold">{t("student.contact")}</h2>
-            <dl className="grid grid-cols-[8rem_1fr] gap-y-1.5 text-sm">
-              <dt className="text-muted-foreground">{t("common.birth_date")}</dt>
+        <TabsContent value="overview" className="mt-4 grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[repeat(2,minmax(0,1fr))]">
+          <div className="lg:col-span-2">
+            <QueryView query={progress} rows={4}>{(p) => <StudentRoute progress={p} passed={s.status === "passed"} />}</QueryView>
+          </div>
+          <section className="panel p-5">
+            <h2 className="mb-3 card-title">{t("student.contact")}</h2>
+            <dl className="facts">
+              <dt>{t("common.birth_date")}</dt>
               <dd>{date(s.birth_date, locale)}</dd>
-              <dt className="text-muted-foreground">{t("common.email")}</dt>
+              <dt>{t("common.email")}</dt>
               <dd className="break-all">{s.email ?? "–"}</dd>
-              <dt className="text-muted-foreground">{t("common.phone")}</dt>
+              <dt>{t("common.phone")}</dt>
               <dd>{s.phone ?? "–"}</dd>
-              <dt className="text-muted-foreground">{t("common.address")}</dt>
+              <dt>{t("common.address")}</dt>
               <dd>{s.street ? `${s.street}, ${s.postal_code} ${s.city}` : "–"}</dd>
             </dl>
           </section>
-          <section className="rounded-xl border bg-card p-4">
-            <h2 className="mb-3 font-semibold">{t("student.training")}</h2>
-            <dl className="grid grid-cols-[8rem_1fr] gap-y-1.5 text-sm">
-              <dt className="text-muted-foreground">{t("common.instructor")}</dt>
+          <section className="panel p-5">
+            <h2 className="mb-3 card-title">{t("student.training")}</h2>
+            <dl className="facts">
+              <dt>{t("common.instructor")}</dt>
               <dd>{s.instructor?.name ?? "–"}</dd>
-              <dt className="text-muted-foreground">{t("common.class")}</dt>
+              <dt>{t("common.class")}</dt>
               <dd>
-                {s.license_class} · {s.transmission === "automatic" ? t("vehicles.transmission.automatic") : t("vehicles.transmission.manual")}
+                {s.license_class}, {s.transmission === "automatic" ? t("vehicles.transmission.automatic") : t("vehicles.transmission.manual")}
               </dd>
-              <dt className="text-muted-foreground">{t("student.contract")}</dt>
+              <dt>{t("student.contract")}</dt>
               <dd className="flex flex-wrap items-center gap-2">
                 {s.contract ? (
                   <>
-                    <span className="font-mono text-xs">{s.contract.number}</span>
+                    {s.contract.number}
                     <Pill tone={s.contract.status === "active" ? "green" : "amber"}>{t(`student.contract.status.${s.contract.status}` as MessageKey)}</Pill>
-                    <a className="text-primary hover:underline" href={`/api/v1/students/${s.id}/contract.pdf`} target="_blank" rel="noopener">
+                    <a className="text-link hover:underline" href={`/api/v1/students/${s.id}/contract.pdf`} target="_blank" rel="noopener">
                       PDF
                     </a>
                     {s.contract.status === "draft" ? (
@@ -163,20 +168,20 @@ export default function StudentDetailPage() {
               </dd>
               {s.account ? (
                 <>
-                  <dt className="text-muted-foreground">{t("portal.balance")}</dt>
-                  <dd className={s.account.balance > 0 ? "font-medium text-destructive" : "font-medium"}>{euro(s.account.balance, locale)}</dd>
+                  <dt>{t("portal.balance")}</dt>
+                  <dd className={s.account.balance > 0 ? "font-extrabold text-destructive" : "font-extrabold"}>{euro(s.account.balance, locale)}</dd>
                 </>
               ) : null}
             </dl>
           </section>
           {s.is_minor || s.guardian ? (
-            <section className="rounded-xl border bg-card p-4">
-              <h2 className="mb-3 font-semibold">{t("student.guardian")}</h2>
+            <section className="panel p-5">
+              <h2 className="mb-3 card-title">{t("student.guardian")}</h2>
               {s.guardian ? (
                 <div className="space-y-2 text-sm">
                   <p>
                     {s.guardian.name}
-                    {s.guardian.email ? ` · ${s.guardian.email}` : ""}
+                    {s.guardian.email ? `, ${s.guardian.email}` : ""}
                   </p>
                   <Pill tone={s.guardian.consent_given_at ? "green" : "red"}>
                     {s.guardian.consent_given_at ? `${t("student.guardian.consent")} (${date(s.guardian.consent_given_at, locale)})` : t("student.guardian.no_consent")}
@@ -190,10 +195,10 @@ export default function StudentDetailPage() {
               ) : null}
             </section>
           ) : null}
-          <section className="rounded-xl border bg-card p-4">
-            <h2 className="mb-3 font-semibold">DSGVO</h2>
+          <section className="panel p-5">
+            <h2 className="mb-3 card-title">DSGVO</h2>
             <div className="flex flex-wrap gap-2">
-              <a className="inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-sm font-medium hover:bg-muted" href={`/api/v1/students/${s.id}/export`} download>
+              <a className={buttonVariants({ variant: "outline" })} href={`/api/v1/students/${s.id}/export`} download>
                 <FileDown className="size-4" aria-hidden /> {t("student.export")}
               </a>
               {!s.anonymized ? (
@@ -211,7 +216,7 @@ export default function StudentDetailPage() {
           </section>
         </TabsContent>
 
-        <TabsContent value="progress" className="mt-4 grid gap-4">
+        <TabsContent value="progress" className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-5">
           <div className="flex flex-wrap items-center gap-3">
             {s.readiness_confirmed_at ? (
               <>
@@ -255,8 +260,8 @@ export default function StudentDetailPage() {
         </TabsContent>
 
         <TabsContent value="documents" className="mt-4 grid gap-4 lg:grid-cols-2">
-          <section className="rounded-xl border bg-card p-4">
-            <h2 className="mb-3 font-semibold">{t("student.tab.documents")}</h2>
+          <section className="panel p-5">
+            <h2 className="mb-3 card-title">{t("student.tab.documents")}</h2>
             <ul className="divide-y">
               {s.documents.map((d) => (
                 <li key={d.type} className="flex flex-wrap items-center gap-3 py-2.5 text-sm">
@@ -278,8 +283,8 @@ export default function StudentDetailPage() {
               ))}
             </ul>
           </section>
-          <section className="rounded-xl border bg-card p-4">
-            <h2 className="mb-3 font-semibold">{t("student.authority")}</h2>
+          <section className="panel p-5">
+            <h2 className="mb-3 card-title">{t("student.authority")}</h2>
             <div className="flex flex-wrap items-center gap-3 text-sm">
               <NativeSelect
                 aria-label={t("student.authority")}
@@ -293,8 +298,8 @@ export default function StudentDetailPage() {
                   </option>
                 ))}
               </NativeSelect>
-              {s.authority_application?.submitted_on ? <span className="text-muted-foreground">↗ {date(s.authority_application.submitted_on, locale)}</span> : null}
-              {s.authority_application?.approved_on ? <span className="text-muted-foreground">✓ {date(s.authority_application.approved_on, locale)}</span> : null}
+              {s.authority_application?.submitted_on ? <span className="text-muted-foreground">{t("authority.submitted", { date: date(s.authority_application.submitted_on, locale) })}</span> : null}
+              {s.authority_application?.approved_on ? <span className="text-muted-foreground">{t("authority.approved", { date: date(s.authority_application.approved_on, locale) })}</span> : null}
             </div>
           </section>
         </TabsContent>

@@ -154,3 +154,18 @@ export interface Slot {
   starts_at: string;
   ends_at: string;
 }
+
+export interface CalendarData {
+  lessons: Lesson[];
+  theory: { id: number; starts_at: string; ends_at: string; topic: string; number: number; kind: string; instructor: { id: number; name: string }; attendees: number; capacity: number }[];
+  absences: { id: number; instructor_id: number; instructor: string; starts_on: string; ends_on: string; reason: string }[];
+  vehicle_blocks: { id: number; plate: string; starts_at: string; ends_at: string; kind: string }[];
+}
+
+/** One week of the charts, see LessonTrends in the API. */
+export interface TrendWeek {
+  week: string;
+  minutes: number;
+  types: Record<string, number>;
+  lost: Record<string, number>;
+}

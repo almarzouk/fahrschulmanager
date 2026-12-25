@@ -5,16 +5,17 @@ import { useParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FileText, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Pill } from "@/components/app/bits";
 import { Field, NativeSelect } from "@/components/app/form";
 import { ErrorState, LoadingState, PageHeader } from "@/components/app/states";
 import { AvailabilityTable } from "@/components/domain/availability";
+import { ClassPlate } from "@/components/road/details";
 import { api } from "@/lib/api";
 import { useMeta } from "@/lib/auth";
-import { addDays, date, isoDay } from "@/lib/format";
+import { addDays, date, hours, isoDay } from "@/lib/format";
 import { toastError } from "@/lib/form-errors";
 import { useI18n } from "@/lib/i18n";
 import type { MessageKey } from "@/lib/messages/de";
@@ -44,8 +45,8 @@ export default function InstructorDetailPage() {
         title={i.name}
         description={
           <span className="flex flex-wrap items-center gap-2">
-            {i.branch?.name} · {i.email} {i.phone ? `· ${i.phone}` : ""}
-            {i.license_classes.map((c) => <Pill key={c}>{c}</Pill>)}
+            {i.license_classes.map((c) => <ClassPlate key={c} code={c} className="text-sm" />)}
+            {[i.branch?.name, i.email, i.phone].filter(Boolean).join(", ")}
           </span>
         }
         actions={
@@ -55,21 +56,21 @@ export default function InstructorDetailPage() {
           </>
         }
       />
-      <div className="grid gap-4 lg:grid-cols-2">
-        <section className="rounded-xl border bg-card p-4">
-          <h2 className="mb-3 font-semibold">{t("instructors.availability")}</h2>
-          <p className="mb-2 text-sm text-muted-foreground">{t("instructors.daily_max")}: {Math.round((i.daily_max_minutes / 60) * 10) / 10} h</p>
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+        <section className="panel p-5">
+          <h2 className="mb-3 card-title">{t("instructors.availability")}</h2>
+          <p className="mb-2 text-sm text-muted-foreground">{t("instructors.daily_max")}: {hours(i.daily_max_minutes, locale)} h</p>
           <AvailabilityTable availability={i.availability ?? []} />
         </section>
-        <section className="rounded-xl border bg-card p-4">
-          <h2 className="mb-3 font-semibold">{t("instructors.absences")}</h2>
+        <section className="panel p-5">
+          <h2 className="mb-3 card-title">{t("instructors.absences")}</h2>
           {i.absences?.length ? (
-            <ul className="divide-y text-sm">
+            <ul className="divide-y">
               {i.absences.map((a) => (
                 <li key={a.id} className="flex items-center gap-3 py-2">
                   <span className="flex-1">
-                    {date(a.starts_on, locale)} – {date(a.ends_on, locale)} · {t(`instructors.absence.${a.reason}` as MessageKey)}
-                    {a.note ? <span className="text-muted-foreground"> · {a.note}</span> : null}
+                    {date(a.starts_on, locale)} – {date(a.ends_on, locale)}, {t(`instructors.absence.${a.reason}` as MessageKey)}
+                    {a.note ? <span className="text-muted-foreground">, {a.note}</span> : null}
                   </span>
                   <Button variant="ghost" size="icon-sm" aria-label={`${t("common.cancel")} ${date(a.starts_on, locale)}`} onClick={() => del.mutate(a.id)}>
                     <Trash2 aria-hidden />
@@ -81,11 +82,11 @@ export default function InstructorDetailPage() {
             <p className="text-sm text-muted-foreground">{t("common.none")}</p>
           )}
         </section>
-        <section className="rounded-xl border bg-card p-4">
-          <h2 className="mb-3 font-semibold">{t("instructors.daily_record")}</h2>
+        <section className="panel p-5">
+          <h2 className="mb-3 card-title">{t("instructors.daily_record")}</h2>
           <div className="flex flex-wrap items-end gap-2">
             <Field label={t("common.date")}>{(p) => <Input {...p} type="date" value={recordDay} onChange={(e) => setRecordDay(e.target.value)} className="w-44" />}</Field>
-            <a className="inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-sm font-medium hover:bg-muted" target="_blank" rel="noopener" href={`/api/v1/instructors/${i.id}/daily-record.pdf?date=${recordDay}`}>
+            <a className={buttonVariants({ variant: "outline" })} target="_blank" rel="noopener" href={`/api/v1/instructors/${i.id}/daily-record.pdf?date=${recordDay}`}>
               <FileText className="size-4" aria-hidden /> PDF
             </a>
           </div>

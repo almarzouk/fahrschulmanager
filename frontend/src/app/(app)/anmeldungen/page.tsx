@@ -5,11 +5,12 @@ import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, X } from "lucide-react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Pagination, Pill } from "@/components/app/bits";
 import { Field, NativeSelect } from "@/components/app/form";
 import { PageHeader, QueryView } from "@/components/app/states";
+import { ClassPlate } from "@/components/road/details";
 import { api, pageMeta, type Paginated } from "@/lib/api";
 import { useMeta } from "@/lib/auth";
 import { date, dateTime } from "@/lib/format";
@@ -95,45 +96,48 @@ export default function EnrollmentsPage() {
           const m = pageMeta(d);
           return (
             <>
-              <ul className="grid gap-3 lg:grid-cols-2">
+              <ul className="grid gap-5 lg:grid-cols-2">
                 {d.data.map((e) => {
                   const a = age(e.birth_date);
                   return (
-                    <li key={e.id} className="rounded-xl border bg-card p-4">
+                    <li key={e.id} className="panel flex flex-col p-5">
                       <div className="flex flex-wrap items-start justify-between gap-2">
-                        <div>
-                          <p className="font-semibold">
-                            {e.first_name} {e.last_name}
-                          </p>
-                          <p className="text-sm text-muted-foreground">
-                            {t("common.class")} {e.license_class.code} · {e.branch.name} · {date(e.birth_date, locale)} ({a})
-                          </p>
+                        <div className="flex min-w-0 items-center gap-4">
+                          <ClassPlate code={e.license_class.code} className="h-14 min-w-14 text-2xl" />
+                          <div>
+                            <h2 className="text-[1.375rem] leading-tight font-extrabold">
+                              {e.first_name} {e.last_name}
+                            </h2>
+                            <p className="text-muted-foreground">
+                              {t("common.class")} {e.license_class.code}, {e.branch.name}, {date(e.birth_date, locale)} ({a})
+                            </p>
+                          </div>
                         </div>
                         <div className="flex gap-1">
                           {a < 18 ? <Pill tone="amber">{t("student.minor")}</Pill> : null}
                           <Pill tone={e.status === "pending" ? "blue" : e.status === "accepted" ? "green" : "gray"}>{t(`enrollments.status.${e.status}` as MessageKey)}</Pill>
                         </div>
                       </div>
-                      <dl className="mt-3 grid grid-cols-[6rem_1fr] gap-y-1 text-sm">
-                        <dt className="text-muted-foreground">{t("common.email")}</dt>
+                      <dl className="facts mt-4">
+                        <dt>{t("common.email")}</dt>
                         <dd className="break-all">{e.email}</dd>
-                        <dt className="text-muted-foreground">{t("common.address")}</dt>
+                        <dt>{t("common.address")}</dt>
                         <dd>
                           {e.street}, {e.postal_code} {e.city}
                         </dd>
                         {e.guardian_name ? (
                           <>
-                            <dt className="text-muted-foreground">{t("student.guardian")}</dt>
+                            <dt>{t("student.guardian")}</dt>
                             <dd>{e.guardian_name}</dd>
                           </>
                         ) : null}
-                        <dt className="text-muted-foreground">{t("enrollments.received")}</dt>
+                        <dt>{t("enrollments.received")}</dt>
                         <dd>{dateTime(e.created_at, locale)}</dd>
                       </dl>
-                      {e.message ? <p className="mt-2 rounded-lg bg-muted px-3 py-2 text-sm">{e.message}</p> : null}
+                      {e.message ? <p className="mt-4 rounded-lg bg-muted px-4 py-3">{e.message}</p> : null}
                       {e.decision_note ? <p className="mt-2 text-sm text-muted-foreground">{e.decision_note}</p> : null}
                       {e.status === "pending" ? (
-                        <div className="mt-3 flex gap-2">
+                        <div className="mt-auto flex gap-2 pt-5">
                           <Button size="sm" onClick={() => { setInstructor(""); setAccepting(e); }}>
                             <Check aria-hidden /> {t("enrollments.accept")}
                           </Button>
@@ -157,7 +161,7 @@ export default function EnrollmentsPage() {
           <DialogHeader>
             <DialogTitle>{t("enrollments.accept")}</DialogTitle>
             <DialogDescription>
-              {accepting?.first_name} {accepting?.last_name} · {t("common.class")} {accepting?.license_class.code}
+              {accepting?.first_name} {accepting?.last_name}, {t("common.class")} {accepting?.license_class.code}
             </DialogDescription>
           </DialogHeader>
           <Field label={t("enrollments.assign_instructor")}>
@@ -191,7 +195,7 @@ export default function EnrollmentsPage() {
           </DialogHeader>
           <p className="rounded-lg bg-muted px-3 py-2 font-mono text-lg select-all">{result?.initial_password}</p>
           <DialogFooter>
-            <Link href={`/schueler/${result?.student_id}`} className="inline-flex h-8 items-center rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground">
+            <Link href={`/schueler/${result?.student_id}`} className={buttonVariants({})}>
               {t("common.open")}
             </Link>
           </DialogFooter>
